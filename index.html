@@ -147,6 +147,17 @@ code{background:#0f1115;border:1px solid #2a2f3a;border-radius:5px;padding:1px 5
 
 <div class="wrap">
 
+  <!-- IMPORT -->
+  <div class="card">
+    <h2>Convert Java / Bedrock Pack</h2>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="pickbtn" id="importPackBtn">Choose pack .zip / .mcpack</button>
+      <span class="hint" id="importStatus" style="margin:0"></span>
+    </div>
+    <div class="hint">Drop in a Java or Bedrock resource pack. Supported textures are mapped to Fengus asset IDs and converted automatically (modern entity layouts, skybox faces and gui icons included). You can still edit or replace anything below before exporting.</div>
+    <input type="file" id="importInput" accept=".zip,.mcpack,application/zip,application/octet-stream" hidden>
+  </div>
+
   <!-- PACK DETAILS -->
   <div class="card">
     <h2>Pack Details</h2>
@@ -216,14 +227,13 @@ code{background:#0f1115;border:1px solid #2a2f3a;border-radius:5px;padding:1px 5
     <h2>How to Install</h2>
     <div class="install">
       <ol>
-        <li>Tap <b>Download pack .zip</b> and save the file.</li>
-        <li>Extract the ZIP — you'll get a folder named after your <code>pack_id</code>.</li>
-        <li>Move that folder into <code>games/com.mojang/minecraftpe/texturepacks/</code></li>
-        <li>Open the launcher → <b>Resource packs</b> → tap your pack → <b>Activate</b>.</li>
+        <li>Tap <b>Download pack .zip</b> and keep the file (no need to extract it).</li>
+        <li>Open the launcher → <b>Resource packs</b> → <b>Select texture pack</b> and choose the downloaded .zip.</li>
+        <li>Tap your pack in the list → <b>Activate</b>.</li>
         <li><b>Fully close and reopen the game.</b> Textures are only read at boot.</li>
       </ol>
       <p style="font-size:12px;color:#6b7385;margin:10px 0 0">
-        Packs must be <b>folders</b>, not zips. <code>manifest.json</code> must sit directly inside the pack folder.
+        The exported zip uses the native Fengus pack format (<code>manifest.json</code> at the zip root), so it imports directly on PC and Android.
       </p>
     </div>
   </div>
@@ -242,12 +252,14 @@ code{background:#0f1115;border:1px solid #2a2f3a;border-radius:5px;padding:1px 5
 <input type="file" id="fileInput" hidden>
 <input type="file" id="iconInput" accept=".png,image/png" hidden>
 
+<script src="converter.js"></script>
 <script>
 (function(){
 'use strict';
 
+const PackConv = window.FengusPackConverter;
 /* ============================================================
-   DATA — all 1,049 supported asset IDs
+   DATA — all 1,049 supported asset IDs + 6 cubemap faces
    ============================================================ */
 
 const MOBS = `
@@ -405,6 +417,10 @@ gui.newgui.x.hover gui.newgui.x.press gui.newgui.x.tab gui.newgui.x3.whtie gui.p
 gui.title gui.title.edu gui.title.original gui.title.vr gui.topbar gui.touchgui gui.touchgui2 gui.widgets
 `.trim().split(/\s+/);
 
+const CUBEMAPS = `
+cubemap.0 cubemap.1 cubemap.2 cubemap.3 cubemap.4 cubemap.5
+`.trim().split(/\s+/);
+
 /* 43 TGA assets */
 const TGA_SET = new Set(`
 armor.leather_1 armor.leather_2 block.cactus.bottom block.cactus.side block.cactus.top
@@ -429,7 +445,8 @@ const CAT_DEFS = [
   ['other', 'Other',    OTHER],
   ['block', 'Blocks',   BLOCKS],
   ['item',  'Items',    ITEMS],
-  ['gui',   'GUI',      GUI]
+  ['gui',   'GUI',      GUI],
+  ['sky',   'Skybox',   CUBEMAPS]
 ];
 
 const ALL = [];
@@ -439,95 +456,6 @@ for (const [cat, , ids] of CAT_DEFS) {
   }
 }
 const FORMAT_MAP = new Map(ALL.map(a => [a.id, a.fmt]));
-
-/* ============================================================
-   ZIP WRITER (store method, no compression)
-   ============================================================ */
-const CRC_TABLE = (() => {
-  const t = new Uint32Array(256);
-  for (let n = 0; n < 256; n++) {
-    let c = n;
-    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-    t[n] = c >>> 0;
-  }
-  return t;
-})();
-
-function crc32(bytes) {
-  let crc = 0xFFFFFFFF;
-  for (let i = 0; i < bytes.length; i++) {
-    crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
-  }
-  return (crc ^ 0xFFFFFFFF) >>> 0;
-}
-
-function makeZip(files) {
-  const enc = new TextEncoder();
-  const localChunks = [];
-  const centralChunks = [];
-  let offset = 0;
-
-  for (const f of files) {
-    const nameBytes = enc.encode(f.name);
-    const data = f.data;
-    const crc = crc32(data);
-
-    const local = new Uint8Array(30 + nameBytes.length);
-    const dv = new DataView(local.buffer);
-    dv.setUint32(0, 0x04034b50, true);
-    dv.setUint16(4, 20, true);
-    dv.setUint16(6, 0x0800, true);
-    dv.setUint16(8, 0, true);
-    dv.setUint16(10, 0, true);
-    dv.setUint16(12, 0, true);
-    dv.setUint32(14, crc, true);
-    dv.setUint32(18, data.length, true);
-    dv.setUint32(22, data.length, true);
-    dv.setUint16(26, nameBytes.length, true);
-    dv.setUint16(28, 0, true);
-    local.set(nameBytes, 30);
-
-    localChunks.push(local, data);
-
-    const cen = new Uint8Array(46 + nameBytes.length);
-    const cdv = new DataView(cen.buffer);
-    cdv.setUint32(0, 0x02014b50, true);
-    cdv.setUint16(4, 20, true);
-    cdv.setUint16(6, 20, true);
-    cdv.setUint16(8, 0x0800, true);
-    cdv.setUint16(10, 0, true);
-    cdv.setUint16(12, 0, true);
-    cdv.setUint16(14, 0, true);
-    cdv.setUint32(16, crc, true);
-    cdv.setUint32(20, data.length, true);
-    cdv.setUint32(24, data.length, true);
-    cdv.setUint16(28, nameBytes.length, true);
-    cdv.setUint32(42, offset, true);
-    cen.set(nameBytes, 46);
-    centralChunks.push(cen);
-
-    offset += local.length + data.length;
-  }
-
-  let centralSize = 0;
-  for (const c of centralChunks) centralSize += c.length;
-
-  const eocd = new Uint8Array(22);
-  const edv = new DataView(eocd.buffer);
-  edv.setUint32(0, 0x06054b50, true);
-  edv.setUint16(8, centralChunks.length, true);
-  edv.setUint16(10, centralChunks.length, true);
-  edv.setUint32(12, centralSize, true);
-  edv.setUint32(16, offset, true);
-
-  const all = localChunks.concat(centralChunks, [eocd]);
-  let total = 0;
-  for (const a of all) total += a.length;
-  const out = new Uint8Array(total);
-  let p = 0;
-  for (const a of all) { out.set(a, p); p += a.length; }
-  return out;
-}
 
 /* ============================================================
    STATE
@@ -583,6 +511,12 @@ function expectedExt(fmt){
   return fmt === 'json' ? 'json' : fmt === 'tga' ? 'tga' : 'png';
 }
 
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
 /* ============================================================
    RENDERING — chips
    ============================================================ */
@@ -595,6 +529,7 @@ const CHIP_DEFS = [
   ['block',    'Blocks',    () => BLOCKS.length],
   ['item',     'Items',     () => ITEMS.length],
   ['gui',      'GUI',       () => GUI.length],
+  ['sky',      'Skybox',    () => CUBEMAPS.length],
   ['tga',      'TGA only',  () => TGA_SET.size],
   ['json',     'JSON only', () => JSON_SET.size],
   ['assigned', 'Selected',  () => state.files.size]
@@ -622,31 +557,31 @@ function rowHTML(a){
   const badge = `<span class="badge ${a.fmt}">${a.fmt.toUpperCase()}</span>`;
 
   if (!f) {
-    return `<div class="asset" data-id="${a.id}">
-      <div class="id">${a.id}</div>
+    return `<div class="asset" data-id="${esc(a.id)}">
+      <div class="id">${esc(a.id)}</div>
       ${badge}
       <button class="pickbtn">Select</button>
     </div>`;
   }
 
   let thumb;
-  if (f.url && a.fmt === 'png') {
+  if (f.url && f.ext === 'png') {
     thumb = `<img class="thumb" src="${f.url}" alt="">`;
-  } else if (a.fmt === 'json') {
+  } else if (f.ext === 'json') {
     thumb = `<div class="thumb">JSON</div>`;
   } else {
-    thumb = `<div class="thumb">${f.ext.toUpperCase()}</div>`;
+    thumb = `<div class="thumb">${esc(f.ext.toUpperCase())}</div>`;
   }
 
   let extra = '';
-  if (f.err)       extra = `<div class="errline">✗ ${f.err}</div>`;
-  else if (f.warn) extra = `<div class="warnline">⚠ ${f.warn}</div>`;
+  if (f.err)       extra = `<div class="errline">✗ ${esc(f.err)}</div>`;
+  else if (f.warn) extra = `<div class="warnline">⚠ ${esc(f.warn)}</div>`;
 
-  return `<div class="asset assigned" data-id="${a.id}">
+  return `<div class="asset assigned" data-id="${esc(a.id)}">
     ${thumb}
     <div class="info">
-      <div class="id">${a.id}</div>
-      <div class="fname">${f.name} · ${fmtSize(f.size)}</div>
+      <div class="id">${esc(a.id)}</div>
+      <div class="fname">${esc(f.name)} · ${fmtSize(f.size)}</div>
       ${extra}
     </div>
     ${badge}
@@ -695,8 +630,7 @@ function openPicker(id){
   pendingId = id;
   elFile.value = '';
   elFile.accept = fmt === 'json' ? '.json,application/json,text/plain'
-               : fmt === 'tga'  ? '.tga,image/*'
-               :                  '.png,image/png';
+               : '.png,.tga,image/*';
   elFile.click();
 }
 
@@ -717,20 +651,12 @@ async function assignFile(id, file){
     return;
   }
 
-  const rawExt = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
-  const ext = /^[a-z0-9]{1,5}$/.test(rawExt) ? rawExt : expectedExt(fmt);
-
   let warn = null, err = null;
-
-  if (fmt === 'png' && ext !== 'png') {
-    warn = `This asset expects PNG, but you chose .${ext}.`;
-  } else if (fmt === 'tga' && ext !== 'tga') {
-    warn = `This asset expects TGA, but you chose .${ext}.`;
-  } else if (fmt === 'json' && ext !== 'json') {
-    warn = `This asset expects JSON, but you chose .${ext}.`;
-  }
+  let outBytes = bytes;
+  let ext = 'bin';
 
   if (fmt === 'json') {
+    ext = 'json';
     try {
       const text = new TextDecoder('utf-8').decode(bytes);
       const parsed = JSON.parse(text);
@@ -749,22 +675,39 @@ async function assignFile(id, file){
     } catch(e) {
       err = 'Invalid JSON: ' + e.message;
     }
+  } else {
+    const detected = PackConv.detectImageFormat(bytes);
+    if (detected === 'png') {
+      outBytes = bytes;
+      ext = 'png';
+    } else if (detected === 'tga') {
+      try {
+        const img = PackConv.decodeTga(bytes);
+        outBytes = await PackConv.encodePngRgba(img.width, img.height, img.data);
+        ext = 'png';
+      } catch(e) {
+        err = 'Invalid TGA image: ' + e.message;
+        ext = 'tga';
+      }
+    } else {
+      err = 'Use a PNG or TGA image.';
+    }
   }
 
   const old = state.files.get(id);
   if (old && old.url) URL.revokeObjectURL(old.url);
 
-  const url = (fmt === 'png') ? URL.createObjectURL(file) : null;
+  const url = (ext === 'png') ? URL.createObjectURL(new Blob([outBytes], { type: 'image/png' })) : null;
 
   state.files.set(id, {
-    bytes,
+    bytes: outBytes,
     name: file.name,
     ext,
     path: `textures/${id}.${ext}`,
     url,
     warn,
     err,
-    size: bytes.length
+    size: outBytes.length
   });
 
   updateRow(id);
@@ -827,31 +770,25 @@ elMore.addEventListener('click', () => {
 });
 
 /* ---- pack icon ---- */
-$('iconPick').addEventListener('click', () => { elIconIn.value = ''; elIconIn.click(); });
-
-elIconIn.addEventListener('change', async () => {
-  const f = elIconIn.files[0];
-  if (!f) return;
-  const bytes = new Uint8Array(await f.arrayBuffer());
+function applyIconBytes(bytes, name){
+  if (!bytes || !bytes.length) return;
   if (state.icon && state.icon.url) URL.revokeObjectURL(state.icon.url);
-  const url = URL.createObjectURL(f);
-  state.icon = { bytes, url, name: f.name, size: bytes.length };
-  const prev = $('iconPrev');
-  prev.className = 'iconprev';
-  prev.innerHTML = '';
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+  state.icon = { bytes, url, name: name || 'pack_icon.png', size: bytes.length };
+  const old = $('iconPrev');
   const img = document.createElement('img');
-  img.src = url;
+  img.id = 'iconPrev';
   img.className = 'iconprev';
+  img.src = url;
+  img.alt = '';
   img.style.width = '64px';
   img.style.height = '64px';
   img.style.objectFit = 'cover';
-  prev.replaceWith(img);
-  img.id = 'iconPrev';
+  old.replaceWith(img);
   $('iconClear').style.display = '';
-  updateStats();
-});
+}
 
-$('iconClear').addEventListener('click', () => {
+function clearIcon(){
   if (state.icon && state.icon.url) URL.revokeObjectURL(state.icon.url);
   state.icon = null;
   const old = $('iconPrev');
@@ -861,7 +798,108 @@ $('iconClear').addEventListener('click', () => {
   div.textContent = 'NONE';
   old.replaceWith(div);
   $('iconClear').style.display = 'none';
+}
+
+$('iconPick').addEventListener('click', () => { elIconIn.value = ''; elIconIn.click(); });
+
+elIconIn.addEventListener('change', async () => {
+  const f = elIconIn.files[0];
+  if (!f) return;
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  if (PackConv.detectImageFormat(bytes) !== 'png') {
+    toast('Choose a PNG image', 'err');
+    return;
+  }
+  applyIconBytes(bytes, f.name);
   updateStats();
+});
+
+$('iconClear').addEventListener('click', () => {
+  clearIcon();
+  updateStats();
+});
+
+/* ---- import Java / Bedrock / Fengus pack ---- */
+function setImportStatus(msg, isErr){
+  const el = $('importStatus');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.style.color = isErr ? '#e74c3c' : '';
+}
+
+$('importPackBtn').addEventListener('click', () => {
+  const input = $('importInput');
+  input.value = '';
+  input.click();
+});
+
+$('importInput').addEventListener('change', async () => {
+  const input = $('importInput');
+  const file = input.files[0];
+  if (!file) return;
+  if ((state.files.size > 0 || state.icon) &&
+      !confirm('Replace the current pack contents with this imported pack?')) {
+    input.value = '';
+    return;
+  }
+  const btn = $('importPackBtn');
+  btn.disabled = true;
+  setImportStatus('Converting…');
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const res = await PackConv.convertArchive(bytes, { filename: file.name });
+    state.files.forEach(f => { if (f.url) URL.revokeObjectURL(f.url); });
+    state.files.clear();
+    if (res.icon && res.icon.bytes && res.icon.bytes.length) {
+      applyIconBytes(res.icon.bytes, res.icon.name);
+    } else {
+      clearIcon();
+    }
+    for (const t of res.textures) {
+      const url = t.ext === 'png'
+        ? URL.createObjectURL(new Blob([t.bytes], { type: 'image/png' }))
+        : null;
+      state.files.set(t.id, {
+        bytes: t.bytes,
+        name: t.name || (t.id + '.' + t.ext),
+        ext: t.ext,
+        path: `textures/${t.id}.${t.ext}`,
+        url,
+        warn: null,
+        err: null,
+        size: t.bytes.length
+      });
+    }
+    $('packName').value = res.pack.name || '';
+    $('packDesc').value = res.pack.description || '';
+    $('packAuthor').value = res.pack.author || '';
+    if (res.isNative && res.pack.id) {
+      $('packId').value = res.pack.id;
+      state.packIdTouched = true;
+    } else {
+      state.packIdTouched = false;
+      const s = slug(res.pack.name || 'my_pack');
+      $('packId').value = (s === 'vanilla' || !s) ? 'my_pack' : s;
+    }
+    state.query = '';
+    elSearch.value = '';
+    state.showCount = 250;
+    renderChips();
+    renderList();
+    updateStats();
+    refreshManifestPreview();
+    const sk = res.skipped.length;
+    setImportStatus(`Imported ${res.kind} pack: ${res.textures.length} textures` +
+                    (sk ? `, ${sk} skipped` : ''));
+    toast(`Imported ${res.pack.name || 'pack'}: ${res.textures.length} textures`, 'ok');
+  } catch (e) {
+    console.error(e);
+    setImportStatus('Import failed', true);
+    toast('Import failed: ' + (e && e.message ? e.message : e), 'err');
+  } finally {
+    btn.disabled = false;
+    input.value = '';
+  }
 });
 
 /* ---- name → pack_id ---- */
@@ -927,8 +965,9 @@ function validatePack(){
 
   if (!id) errors.push('Pack ID is required.');
   else {
-    if (id === 'vanilla') errors.push('Pack ID cannot be "vanilla" — it is reserved.');
-    if (!/^[A-Za-z0-9_]+$/.test(id)) warnings.push('Pack ID contains characters other than letters, numbers, and underscores.');
+    if (id.toLowerCase() === 'vanilla') errors.push('Pack ID cannot be "vanilla" — it is reserved.');
+    else if (!/^[A-Za-z0-9_]+$/.test(id)) errors.push('Pack ID may only contain letters, numbers, and underscores.');
+    else if (id.length > 40) errors.push('Pack ID is too long (max 40 characters).');
   }
   if (!val('packName'))   errors.push('Pack name is required.');
   if (!val('packDesc'))   errors.push('Description is required.');
@@ -958,25 +997,24 @@ async function exportPack(){
   }
 
   const manifest = buildManifest();
-  const root = manifest.pack_id;
   const enc = new TextEncoder();
 
   const files = [];
   files.push({
-    name: `${root}/manifest.json`,
+    name: 'manifest.json',
     data: enc.encode(JSON.stringify(manifest, null, 2))
   });
 
   if (state.icon) {
-    files.push({ name: `${root}/pack_icon.png`, data: state.icon.bytes });
+    files.push({ name: 'pack_icon.png', data: state.icon.bytes });
   }
 
   for (const [id, f] of state.files) {
-    files.push({ name: `${root}/${f.path}`, data: f.bytes });
+    files.push({ name: f.path, data: f.bytes });
   }
 
-  const zipBytes = makeZip(files);
-  downloadBlob(zipBytes, `${root}.zip`);
+  const zipBytes = PackConv.makeZip(files);
+  downloadBlob(zipBytes, `${manifest.pack_id}.zip`);
 
   if (warnings.length) toast(warnings[0], 'ok');
   else toast('Pack exported', 'ok');
@@ -1017,7 +1055,7 @@ function init(){
   refreshManifestPreview();
 
   // sanity check on embedded data
-  const expected = 1049;
+  const expected = 1055;
   if (ALL.length !== expected) {
     console.warn(`Asset list mismatch: got ${ALL.length}, expected ${expected}`);
   }
