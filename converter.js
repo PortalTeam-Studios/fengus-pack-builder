@@ -2028,11 +2028,51 @@ water_still.png=atlas.water.still`;
     return segs;
   }
 
+  function normalizeEntries(input) {
+    const out = [];
+    const add = (name, data) => {
+      if (typeof name !== 'string' || !name) return;
+      const clean = name.replace(/\\/g, '/').replace(/^\.\//, '').replace(/^\/+/, '');
+      if (!shouldKeepZipEntry(clean)) return;
+      let bytes = data;
+      if (!(bytes instanceof Uint8Array)) {
+        if (bytes && bytes.buffer instanceof ArrayBuffer) {
+          bytes = new Uint8Array(bytes.buffer, bytes.byteOffset || 0, bytes.byteLength);
+        } else {
+          bytes = new Uint8Array(bytes || []);
+        }
+      }
+      out.push({ name: clean, data: bytes });
+    };
+    if (input instanceof Map) {
+      for (const [name, data] of input) add(name, data);
+    } else if (Array.isArray(input)) {
+      for (const e of input) {
+        if (Array.isArray(e)) add(e[0], e[1]);
+        else if (e && typeof e === 'object') add(e.name, e.data);
+      }
+    } else if (input && typeof input[Symbol.iterator] === 'function') {
+      for (const e of input) {
+        if (Array.isArray(e)) add(e[0], e[1]);
+        else if (e && typeof e === 'object') add(e.name, e.data);
+      }
+    }
+    return out;
+  }
+
+  async function convertEntries(input, options) {
+    return convertDecodedEntries(normalizeEntries(input), options);
+  }
+
   async function convertArchive(input, options) {
-    const opts = options || {};
-    const filename = fileBaseName(opts.filename || opts.name || 'pack.zip');
     const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
     const entries = await readZip(bytes, shouldKeepZipEntry);
+    return convertDecodedEntries(entries, options);
+  }
+
+  async function convertDecodedEntries(entries, options) {
+    const opts = options || {};
+    const filename = fileBaseName(opts.filename || opts.name || 'pack.zip');
     const byLower = new Map();
     for (const e of entries) {
       const low = e.name.toLowerCase();
@@ -2083,14 +2123,26 @@ water_still.png=atlas.water.still`;
         if (isCustomRoot(prefix)) matches.push({ dir: d, custom: true });
         else if (isStandardRoot(prefix)) matches.push({ dir: d, custom: false });
       }
-      if (matches.length !== 1) {
-        throw new Error(matches.length > 1
-          ? 'Archive contains more than one pack folder.'
-          : 'No Java, Bedrock, or Fengus pack manifest found.');
+      if (matches.length > 1) {
+        throw new Error('Archive contains more than one pack folder.');
       }
-      root = matches[0].dir;
-      native = matches[0].custom;
-      standard = !matches[0].custom;
+      if (matches.length === 1) {
+        root = matches[0].dir;
+        native = matches[0].custom;
+        standard = !matches[0].custom;
+      } else {
+        const textureDirs = new Set();
+        for (const e of entries) {
+          const m = /^(?:(.+?)\/)?(?:assets\/minecraft\/)?textures\//i.exec(e.name);
+          if (m) textureDirs.add(m[1] || '');
+        }
+        const validDirs = [...textureDirs].filter(d => !d.split('/').some(seg => seg.startsWith('.') || seg.toLowerCase() === '__macosx'));
+        if (validDirs.length !== 1) {
+          throw new Error('No Java, Bedrock, or Fengus pack manifest found.');
+        }
+        root = validDirs[0];
+        standard = true;
+      }
     }
     const prefix = root ? root + '/' : '';
     const prefixLower = prefix.toLowerCase();
@@ -2154,7 +2206,10 @@ water_still.png=atlas.water.still`;
           id: texId,
           bytes: entry.data,
           ext,
-          name: base
+          name: base,
+          sourcePath: String(rel).trim(),
+          srcExt: ext,
+          converted: null
         });
       }
       result.textures.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -2230,7 +2285,10 @@ water_still.png=atlas.water.still`;
           id,
           bytes: converted.bytes,
           ext: converted.ext,
-          name: baseFile(src.entry.name)
+          name: baseFile(src.entry.name),
+          sourcePath: src.rel,
+          srcExt: fmt,
+          converted: fmt !== converted.ext ? fmt + '\u2192' + converted.ext : null
         });
       } catch (e) {
         result.skipped.push({ id, path: src.rel, reason: e && e.message ? e.message : 'image conversion failed' });
@@ -2252,6 +2310,7 @@ water_still.png=atlas.water.still`;
     resizeAreaAverage,
     resolveStandardTexturePath,
     convertArchive,
+    convertEntries,
     stripFormatCodes
   };
 });
