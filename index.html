@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
-<title>Fengus Resource Pack Builder</title>
+<title>Fengus Resource Pack Studio</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -89,6 +89,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .thumb{width:38px;height:38px;border-radius:8px;background:#0f1115;border:1px solid #2a2f3a;
   object-fit:contain;image-rendering:pixelated;flex:0 0 auto;display:flex;align-items:center;
   justify-content:center;font-size:9px;color:#6b7385;font-weight:700;letter-spacing:.03em}
+.thumb.defaultthumb{object-fit:contain;padding:2px;background-color:#141820;
+  background-image:linear-gradient(45deg,#1e2430 25%,transparent 25%,transparent 75%,#1e2430 75%),
+    linear-gradient(45deg,#1e2430 25%,transparent 25%,transparent 75%,#1e2430 75%);
+  background-size:10px 10px;background-position:0 0,5px 5px}
+.thumb.thumbph{font-size:8.5px;color:#5c6577;background:#141820;letter-spacing:.04em}
 
 .pickbtn{flex:0 0 auto;padding:8px 13px;font-size:13px;border-radius:9px;background:#1e222b;
   border:1px solid #2a2f3a;color:#c3cad9;font-weight:600}
@@ -135,17 +140,201 @@ pre{background:#0f1115;border:1px solid #2a2f3a;border-radius:10px;padding:11px;
 .install ol{padding-left:19px;margin:0}
 code{background:#0f1115;border:1px solid #2a2f3a;border-radius:5px;padding:1px 5px;
   font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#9fb3d0}
+
+/* ================= Studio pager ================= */
+.wrap{max-width:1100px}
+.page[hidden]{display:none}
+.page-builder,.page-converter{max-width:920px;margin:0 auto}
+.pagenav{position:sticky;top:0;z-index:60;background:rgba(15,17,21,.92);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid #2a2f3a;padding:7px 10px}
+.pagenav-inner{max-width:1100px;margin:0 auto;display:flex;gap:5px;background:#12151b;
+  border:1px solid #2a2f3a;border-radius:12px;padding:4px}
+.pagenav button{flex:1;min-width:0;border:1px solid transparent;background:transparent;color:#8b93a7;
+  padding:9px 6px;border-radius:9px;font-size:13px;font-weight:700;min-height:42px;
+  display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.pagenav button.active{background:#4c8dff;border-color:#4c8dff;color:#fff;
+  box-shadow:0 4px 14px rgba(76,141,255,.25)}
+.pagenav button:active{transform:scale(.98)}
+body[data-page="editor"]{padding-bottom:24px}
+
+.editbtn{flex:0 0 auto;width:34px;height:34px;padding:0;border-radius:9px;font-size:14px;
+  background:#141d2e;border-color:#26395c;color:#7fb0ff;display:flex;align-items:center;
+  justify-content:center}
+
+/* ================= Converter ================= */
+.conv-pick-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.conv-pick-row button{min-height:48px;font-size:14px;font-weight:700}
+.conv-drop{margin-top:10px;border:1px dashed #2a2f3a;border-radius:11px;padding:12px;
+  text-align:center;font-size:12px;color:#6b7385;transition:border-color .15s,background .15s}
+.conv-drop.over{border-color:#4c8dff;color:#9fb3d0;background:rgba(76,141,255,.06)}
+.conv-status{font-size:12px;color:#8b93a7;margin-top:10px;line-height:1.45}
+.conv-status.err{color:#ff8b80}
+.conv-status.ok{color:#7ee2a8}
+.progress{height:8px;background:#0f1115;border:1px solid #2a2f3a;border-radius:999px;
+  overflow:hidden;margin-top:10px;display:none}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,#4c8dff,#8f74ff);
+  transition:width .12s linear}
+.conv-iconrow{display:flex;gap:12px;align-items:center;margin-bottom:4px}
+.conv-iconprev{width:64px;height:64px;border-radius:12px;background:#0f1115;border:1px solid #2a2f3a;
+  object-fit:cover;image-rendering:pixelated;display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:#4a5262;flex:0 0 auto}
+.conv-stats{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.statpill{font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:999px;
+  background:#1e222b;border:1px solid #2a2f3a;color:#c3cad9}
+.statpill.ok{background:#123022;border-color:#1e4a2f;color:#7ee2a8}
+.statpill.warn{background:#33260d;border-color:#5a4115;color:#fbbf24}
+.statpill.bad{background:#33161a;border-color:#5a2226;color:#ff8b80}
+.statpill.muted{color:#8b93a7}
+.conv-src{font-size:11px;color:#8b93a7;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conv-ignored{margin-top:10px}
+.conv-ignored summary{font-size:12px;color:#8b93a7;font-weight:600;cursor:pointer;padding:6px 0;list-style:none}
+.conv-ignored summary::-webkit-details-marker{display:none}
+.conv-ignored summary::before{content:"▸ ";color:#4c8dff}
+.conv-ignored[open] summary::before{content:"▾ "}
+.conv-ignored pre{max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.optionrow{display:flex;align-items:flex-start;gap:9px;margin-top:10px;font-size:12.5px;
+  color:#a8b0c0;line-height:1.45}
+.optionrow input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;accent-color:#4c8dff;margin-top:1px}
+#converterFooter button{padding:11px 12px;font-size:13px}
+#converterFooter .stats{min-width:0}
+.footer .stats span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ================= Editor ================= */
+.editor-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+.editor-main{padding:10px}
+.ed-stage{position:relative;height:clamp(300px,56vh,640px);background:#0b0d11;
+  border:1px solid #2a2f3a;border-radius:11px;overflow:hidden;touch-action:none}
+#edView{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;
+  image-rendering:pixelated}
+.ed-zoombar{position:absolute;right:8px;bottom:8px;display:flex;gap:5px;
+  background:rgba(15,17,21,.84);border:1px solid #2a2f3a;border-radius:9px;padding:4px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ed-zoombar button{padding:6px 9px;font-size:12px;min-width:34px;border-radius:7px;min-height:32px}
+.ed-zoombar span{font-size:11px;color:#9fb3d0;display:flex;align-items:center;padding:0 4px;
+  min-width:46px;justify-content:center;font-family:ui-monospace,monospace}
+.editor-toolbar{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch}
+.editor-toolbar::-webkit-scrollbar{display:none}
+.edtool{flex:0 0 auto;padding:8px 11px;font-size:12.5px;border-radius:9px;font-weight:700;
+  color:#c3cad9;min-height:42px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.edtool.active{background:#4c8dff;border-color:#4c8dff;color:#fff}
+.editor-options{display:flex;flex-wrap:wrap;gap:9px 14px;align-items:center;margin-top:9px;
+  font-size:12px;color:#8b93a7}
+.ed-opt{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.ed-opt input[type=range]{width:92px;accent-color:#4c8dff}
+.ed-opt b{color:#e6e9ef;font-size:12px;min-width:26px}
+.ed-opt input[type=checkbox]{width:17px;height:17px;accent-color:#4c8dff;margin:0}
+.editor-filebar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:10px}
+.editor-filebar button{padding:9px 12px;font-size:12.5px;font-weight:600;min-height:40px}
+.editor-side .card{padding:12px}
+.editor-side h2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.editor-side h2 button{padding:4px 9px;font-size:12px;min-height:30px;border-radius:8px}
+.ed-colors{margin-bottom:14px}
+.ed-color-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.ed-color-wrap{position:relative;width:46px;height:44px;border-radius:10px;overflow:hidden;
+  border:1px solid #2a2f3a;flex:0 0 auto;background:#0f1115}
+.ed-color-wrap input[type=color]{position:absolute;left:-5px;top:-5px;width:calc(100% + 10px);
+  height:calc(100% + 10px);padding:0;border:none;background:none;cursor:pointer}
+.ed-color-label{font-size:10.5px;color:#6b7385;text-align:center;line-height:1.2}
+.ed-colorcell{display:flex;flex-direction:column;gap:3px;align-items:center}
+.ed-hexrow{display:flex;gap:8px;align-items:center;margin-top:9px}
+.ed-hexrow input[type=text]{font-size:13px;padding:8px 9px;font-family:ui-monospace,monospace}
+.ed-palette{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.ed-swatch{width:24px;height:24px;border-radius:6px;border:1px solid #2a2f3a;padding:0;
+  min-height:0;flex:0 0 auto}
+.ed-layers{display:flex;flex-direction:column;gap:5px;max-height:230px;overflow-y:auto;
+  margin-bottom:10px;-webkit-overflow-scrolling:touch}
+.ed-layer{display:flex;align-items:center;gap:7px;padding:5px 6px;border:1px solid #2a2f3a;
+  border-radius:9px;background:#12151b}
+.ed-layer.active{border-color:#4c8dff;background:#141d2e}
+.ed-eye{width:30px;height:30px;padding:0;border-radius:7px;font-size:13px;min-height:0;
+  flex:0 0 auto;background:#1e222b;display:flex;align-items:center;justify-content:center}
+.ed-layerthumb{width:36px;height:36px;border-radius:6px;border:1px solid #2a2f3a;flex:0 0 auto;
+  overflow:hidden;background-color:#252a34;
+  background-image:linear-gradient(45deg,#303643 25%,transparent 25%,transparent 75%,#303643 75%),
+    linear-gradient(45deg,#303643 25%,transparent 25%,transparent 75%,#303643 75%);
+  background-size:10px 10px;background-position:0 0,5px 5px}
+.ed-layerthumb canvas{width:36px;height:36px;display:block;image-rendering:pixelated}
+.ed-layername{flex:1;min-width:0;font-size:12.5px;padding:6px 7px;border-radius:7px;
+  background:#0f1115;border:1px solid transparent;color:#e6e9ef}
+.ed-layername:focus{border-color:#4c8dff;outline:none}
+.ed-layerctl{margin:9px 0 10px}
+.ed-layerctl label.field{margin-bottom:7px}
+.ed-layerctl .field>span{display:flex;justify-content:space-between;align-items:center}
+.ed-blendsel{font-size:13px;padding:7px 8px}
+.ed-layer-actions{display:flex;flex-wrap:wrap;gap:6px}
+.ed-layer-actions button{padding:7px 9px;font-size:11.5px;border-radius:8px;min-height:34px;font-weight:600}
+.ed-layers-card{margin-bottom:14px}
+.ed-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ed-actions button{padding:9px 10px;font-size:12.5px;font-weight:600;min-height:40px}
+.ed-actions .btn-primary{grid-column:1/-1}
+.ed-imagecard{margin-bottom:14px}
+.ed-hintrow{font-size:11px;color:#6b7385;margin-top:8px;line-height:1.4}
+
+/* ================= Modal ================= */
+.modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.62);display:flex;
+  align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.modal-card{width:min(480px,100%);max-height:88vh;background:#171a21;border:1px solid #2a2f3a;
+  border-radius:16px;display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;
+  border-bottom:1px solid #2a2f3a}
+.modal-head h3{margin:0;font-size:14px;letter-spacing:.01em}
+.modal-head button{padding:5px 9px;font-size:13px;min-height:34px}
+.modal-body{padding:12px 14px;overflow-y:auto;font-size:13px;color:#c3cad9}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;
+  border-top:1px solid #2a2f3a;flex-wrap:wrap}
+.modal-actions button{padding:10px 15px;font-size:13.5px}
+.assetpick-list{max-height:44vh;overflow-y:auto;margin-top:9px;border:1px solid #2a2f3a;
+  border-radius:10px;-webkit-overflow-scrolling:touch}
+.assetpick-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:none;
+  border-bottom:1px solid #20242d;border-radius:0;background:#12151b;padding:10px 11px;
+  font-size:12px;font-family:ui-monospace,monospace;color:#e6e9ef;min-height:42px}
+.assetpick-item:last-child{border-bottom:none}
+.assetpick-item:active,.assetpick-item:hover{background:#1e222b}
+
+.footer button{white-space:nowrap}
+#edToBuilderBtn{font-size:12px;white-space:normal;line-height:1.25}
+@media (max-width:820px){
+  .editor-layout{grid-template-columns:1fr}
+  .editor-main{padding:8px}
+  .ed-stage{height:clamp(280px,48vh,520px)}
+  .editor-side{display:flex;flex-direction:column}
+  .ed-colors{order:1}
+  .ed-layers-card{order:2}
+  .ed-imagecard{order:3}
+}
+@media (max-width:560px){
+  .pagenav{padding:6px}
+  .pagenav button{font-size:12.5px;padding:8px 4px;gap:4px}
+  .conv-pick-row{grid-template-columns:1fr}
+  .ed-zoombar{right:6px;bottom:6px}
+  .ed-zoombar button{padding:6px 8px;min-width:32px}
+  .ed-zoombar span{min-width:40px}
+}
 </style>
 </head>
 <body>
 
 <header>
   <img src="logo.png" alt="Fengus Resource Pack Builder logo" class="logo">
-  <h1>Fengus Resource Pack Builder</h1>
-  <div class="sub">Create a resource pack — no coding required</div>
+  <h1>Fengus Resource Pack Studio</h1>
+  <div class="sub">Build, convert &amp; paint resource packs — no coding required</div>
 </header>
 
+<nav class="pagenav" id="pageNav" aria-label="Studio pages">
+  <div class="pagenav-inner">
+    <button type="button" data-page="builder" class="active" aria-selected="true">🧱 Builder</button>
+    <button type="button" data-page="converter" aria-selected="false">🔄 Converter</button>
+    <button type="button" data-page="editor" aria-selected="false">🎨 Editor</button>
+  </div>
+</nav>
+
 <div class="wrap">
+
+  <div class="page page-builder" id="page-builder" data-page="builder">
 
   <!-- PACK DETAILS -->
   <div class="card">
@@ -228,9 +417,203 @@ code{background:#0f1115;border:1px solid #2a2f3a;border-radius:5px;padding:1px 5
     </div>
   </div>
 
-</div>
+  </div><!-- /page-builder -->
 
-<div class="footer">
+  <!-- ================= CONVERTER PAGE ================= -->
+  <div class="page page-converter" id="page-converter" data-page="converter" hidden>
+    <div class="card">
+      <h2>Convert Resource Pack</h2>
+      <p class="hint" style="margin:0 0 11px">Import a Minecraft Bedrock resource pack (<b>.zip</b>, <b>.mcpack</b> or a folder) or an existing Fengus pack. Supported Fengus assets are converted automatically; unsupported images are ignored.</p>
+      <div class="conv-pick-row">
+        <button type="button" class="btn-primary" id="convZipBtn">Choose .zip / .mcpack</button>
+        <button type="button" id="convDirBtn">Choose folder</button>
+      </div>
+      <input type="file" id="convZipInput" accept=".zip,.mcpack,.mcaddon,application/zip,application/octet-stream" hidden>
+      <input type="file" id="convDirInput" webkitdirectory multiple hidden>
+      <div class="conv-drop" id="convDrop">or drop a .zip or pack folder here (desktop)</div>
+      <div class="progress" id="convProgress"><div id="convProgressBar"></div></div>
+      <div class="conv-status" id="convStatus">No pack loaded yet.</div>
+    </div>
+
+    <div class="card" id="convMetaCard" hidden>
+      <h2>Pack Details</h2>
+      <div id="convDetected" class="hint" style="margin-bottom:10px"></div>
+      <div class="conv-iconrow">
+        <div class="conv-iconprev" id="convIconPrev">NONE</div>
+        <div style="flex:1">
+          <div class="hint" style="margin-top:0">Pack icon detected from <code>pack_icon.png</code>.</div>
+          <button type="button" class="xbtn" id="convIconClear" style="display:none;width:auto;padding:0 12px;margin-top:6px">Remove icon</button>
+        </div>
+      </div>
+      <label class="field">
+        <span>Pack name</span>
+        <input type="text" id="convPackName" placeholder="Converted Pack" maxlength="60">
+      </label>
+      <label class="field">
+        <span>Pack ID (letters / numbers / underscores; not <code>vanilla</code>)</span>
+        <input type="text" id="convPackId" placeholder="converted_pack" maxlength="40" spellcheck="false" autocapitalize="off">
+      </label>
+      <label class="field">
+        <span>Description</span>
+        <textarea id="convDesc" placeholder="Converted resource pack." maxlength="200"></textarea>
+      </label>
+      <label class="field" style="margin-bottom:4px">
+        <span>Author</span>
+        <input type="text" id="convAuthor" placeholder="Unknown" maxlength="40">
+      </label>
+      <label class="optionrow" id="convMetaOption" hidden>
+        <input type="checkbox" id="convIncludeMeta">
+        <span>Include atlas / metadata JSON files (<code>item_texture.json</code>, <code>terrain_texture.json</code>, <code>blocks.json</code>) as Fengus metadata. Advanced — whole-file replacement.</span>
+      </label>
+    </div>
+
+    <div class="card" id="convResultCard" hidden>
+      <h2>Converted Assets</h2>
+      <div class="conv-stats" id="convStats"></div>
+      <div class="searchwrap">
+        <input type="text" id="convSearch" placeholder="Search converted assets…" spellcheck="false" autocapitalize="off" autocomplete="off">
+      </div>
+      <div class="listinfo" id="convListInfo"></div>
+      <div class="assetlist" id="convList"></div>
+      <button type="button" class="morebtn" id="convMore" style="display:none">Show more</button>
+      <details class="conv-ignored" id="convIgnoredDetails">
+        <summary id="convIgnoredSummary">Ignored files</summary>
+        <pre id="convIgnoredList"></pre>
+      </details>
+    </div>
+  </div>
+
+  <!-- ================= EDITOR PAGE ================= -->
+  <div class="page page-editor" id="page-editor" data-page="editor" hidden>
+    <div class="card">
+      <div class="editor-filebar">
+        <button type="button" class="btn-primary" id="edOpenBtn">Open PNG/TGA</button>
+        <input type="file" id="edOpenInput" accept=".png,.tga,image/png" hidden>
+        <button type="button" id="edNewBtn">New…</button>
+        <button type="button" id="edAddLayerFileBtn">Add image layer</button>
+        <input type="file" id="edLayerInput" accept=".png,.tga,image/png" hidden>
+        <span class="hint" id="edDocInfo" style="margin:0"></span>
+      </div>
+      <div class="editor-toolbar" id="edTools">
+        <button type="button" class="edtool active" data-tool="brush">✏️ Brush <small>B</small></button>
+        <button type="button" class="edtool" data-tool="eraser">⌫ Eraser <small>E</small></button>
+        <button type="button" class="edtool" data-tool="fill">🪣 Fill <small>G</small></button>
+        <button type="button" class="edtool" data-tool="picker">💧 Picker <small>I</small></button>
+        <button type="button" class="edtool" data-tool="line">╱ Line <small>L</small></button>
+        <button type="button" class="edtool" data-tool="rect">▭ Rect <small>R</small></button>
+        <button type="button" class="edtool" data-tool="rectfill">▬ Rect fill</button>
+        <button type="button" class="edtool" data-tool="ellipse">◯ Ellipse <small>O</small></button>
+        <button type="button" class="edtool" data-tool="ellipsefill">● Ellipse fill</button>
+        <button type="button" class="edtool" data-tool="move">✥ Move <small>M</small></button>
+        <button type="button" class="edtool" data-tool="pan">✋ Pan <small>H</small></button>
+      </div>
+      <div class="editor-options">
+        <label class="ed-opt">Size <input type="range" id="edBrushSize" min="1" max="64" value="1"> <b id="edBrushSizeVal">1</b></label>
+        <label class="ed-opt">Tolerance <input type="range" id="edTolerance" min="0" max="255" value="0"> <b id="edToleranceVal">0</b></label>
+        <label class="ed-opt"><input type="checkbox" id="edMirrorX"> Mirror X</label>
+        <label class="ed-opt"><input type="checkbox" id="edMirrorY"> Mirror Y</label>
+        <label class="ed-opt"><input type="checkbox" id="edGrid"> Pixel grid</label>
+        <span class="ed-opt" id="edToolHint" style="color:#6b7385"></span>
+      </div>
+    </div>
+
+    <div class="editor-layout">
+      <div class="editor-main card">
+        <div class="ed-stage" id="edStage">
+          <canvas id="edView"></canvas>
+          <div class="ed-zoombar">
+            <button type="button" id="edZoomOut" title="Zoom out">−</button>
+            <span id="edZoomLabel">100%</span>
+            <button type="button" id="edZoomIn" title="Zoom in">+</button>
+            <button type="button" id="edZoomFit" title="Fit to view">Fit</button>
+            <button type="button" id="edZoom100" title="Actual size">1:1</button>
+          </div>
+        </div>
+        <div class="ed-hintrow">Tip: pinch to zoom/pan, use two fingers or the Pan tool to move around. Right-click draws with the secondary color on desktop. Layers are composited in order from bottom to top.</div>
+      </div>
+
+      <aside class="editor-side">
+        <div class="card ed-colors">
+          <h2>Color</h2>
+          <div class="ed-color-row">
+            <div class="ed-colorcell">
+              <div class="ed-color-wrap"><input type="color" id="edPrimaryColor" value="#ff4d9d" title="Primary color"></div>
+              <div class="ed-color-label">Primary</div>
+            </div>
+            <div class="ed-colorcell">
+              <div class="ed-color-wrap"><input type="color" id="edSecondaryColor" value="#ffffff" title="Secondary color"></div>
+              <div class="ed-color-label">Secondary</div>
+            </div>
+            <button type="button" id="edSwapColor" title="Swap colors" style="padding:8px 10px;min-height:40px">⇄</button>
+          </div>
+          <div class="ed-hexrow">
+            <input type="text" id="edHex" value="#ff4d9d" maxlength="7" spellcheck="false" autocapitalize="off" aria-label="Primary color hex">
+            <label class="ed-opt" style="margin-left:auto">Alpha <input type="range" id="edAlpha" min="0" max="255" value="255" style="width:76px"> <b id="edAlphaVal">255</b></label>
+          </div>
+          <div class="ed-palette" id="edPalette"></div>
+        </div>
+
+        <div class="card ed-imagecard">
+          <h2>Image</h2>
+          <div class="ed-actions">
+            <button type="button" id="edResizeBtn">Resize…</button>
+            <button type="button" id="edFlipHBtn">Flip H</button>
+            <button type="button" id="edFlipVBtn">Flip V</button>
+            <button type="button" id="edRotateBtn">Rotate 90°</button>
+            <button type="button" id="edUndoBtn">↶ Undo</button>
+            <button type="button" id="edRedoBtn">↷ Redo</button>
+            <button type="button" id="edSavePngBtn">⬇ PNG</button>
+            <button type="button" id="edSaveTgaBtn">⬇ TGA</button>
+            <button type="button" class="btn-primary" id="edToBuilderBtn">Add to Builder…</button>
+          </div>
+          <div class="ed-hintrow" id="edSaveHint">Composite of all visible layers is exported. PNG and TGA are encoded in your browser.</div>
+        </div>
+
+        <div class="card ed-layers-card">
+          <h2>Layers <button type="button" id="edAddLayerBtn">+ Add</button></h2>
+          <div class="ed-layers" id="edLayers"></div>
+          <div class="ed-layerctl">
+            <label class="field">
+              <span>Opacity <b id="edLayerOpacityVal" style="color:#e6e9ef;font-weight:600">100%</b></span>
+              <input type="range" id="edLayerOpacity" min="0" max="100" value="100">
+            </label>
+            <label class="field" style="margin-bottom:0">
+              <span>Blend mode</span>
+              <select id="edLayerBlend" class="ed-blendsel">
+                <option value="source-over">Normal</option>
+                <option value="multiply">Multiply</option>
+                <option value="screen">Screen</option>
+                <option value="overlay">Overlay</option>
+                <option value="darken">Darken</option>
+                <option value="lighten">Lighten</option>
+                <option value="color-dodge">Color dodge</option>
+                <option value="color-burn">Color burn</option>
+                <option value="hard-light">Hard light</option>
+                <option value="soft-light">Soft light</option>
+                <option value="difference">Difference</option>
+                <option value="exclusion">Exclusion</option>
+                <option value="lighter">Add</option>
+              </select>
+            </label>
+          </div>
+          <div class="ed-layer-actions">
+            <button type="button" id="edDupLayerBtn">Duplicate</button>
+            <button type="button" id="edMergeLayerBtn">Merge down</button>
+            <button type="button" id="edUpLayerBtn">↑ Up</button>
+            <button type="button" id="edDownLayerBtn">↓ Down</button>
+            <button type="button" id="edFlipLayerHBtn">Flip layer H</button>
+            <button type="button" id="edFlipLayerVBtn">Flip layer V</button>
+            <button type="button" id="edClearLayerBtn">Clear layer</button>
+            <button type="button" class="btn-danger" id="edDeleteLayerBtn">Delete layer</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<div class="footer" id="builderFooter">
   <div class="stats">
     <b id="statCount">0 textures</b>
     <span id="statHint">Nothing selected yet</span>
@@ -238,9 +621,29 @@ code{background:#0f1115;border:1px solid #2a2f3a;border-radius:5px;padding:1px 5
   <button class="btn-primary" id="exportBtn">Export</button>
 </div>
 
+<div class="footer" id="converterFooter" style="display:none">
+  <div class="stats">
+    <b id="convFootCount">0 assets</b>
+    <span id="convFootHint">No pack loaded</span>
+  </div>
+  <button type="button" id="convDownloadBtn" disabled>Download .zip</button>
+  <button type="button" class="btn-primary" id="convToBuilderBtn" disabled>Open in Builder</button>
+</div>
+
 <div class="toast" id="toast"></div>
 <input type="file" id="fileInput" hidden>
 <input type="file" id="iconInput" accept=".png,image/png" hidden>
+
+<div class="modal" id="modalBg" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button type="button" id="modalClose" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -440,6 +843,618 @@ for (const [cat, , ids] of CAT_DEFS) {
 }
 const FORMAT_MAP = new Map(ALL.map(a => [a.id, a.fmt]));
 
+/* ==== FENGUS CORE START ==== */
+const LEGACY_PATHS_RAW = `armor.chain_1=armor/chain_1.png armor.chain_2=armor/chain_2.png armor.diamond_1=armor/diamond_1.png armor.diamond_2=armor/diamond_2.png armor.gold_1=armor/gold_1.png armor.gold_2=armor/gold_2.png armor.iron_1=armor/iron_1.png armor.iron_2=armor/iron_2.png armor.leather_1=armor/leather_1.tga armor.leather_2=armor/leather_2.tga atlas.compass=compass-atlas.png atlas.fire=fire_atlas.png atlas.items.meta=item_texture.json atlas.lava.flow=lava_flow.png atlas.lava.still=lava_still.png atlas.particles=particles.png atlas.portal=portal.png atlas.terrain.meta=terrain_texture.json atlas.watch=watch-atlas.png atlas.water.cauldron=cauldron_still.png atlas.water.flow=water_flow.png atlas.water.still=water_still.png background.panorama.0=gui/background/panorama_0.png background.panorama.1=gui/background/panorama_1.png background.panorama.2=gui/background/panorama_2.png background.panorama.3=gui/background/panorama_3.png background.panorama.4=gui/background/panorama_4.png background.panorama.5=gui/background/panorama_5.png destroy.stage0=environment/destroy_stage_0.png destroy.stage1=environment/destroy_stage_1.png destroy.stage2=environment/destroy_stage_2.png destroy.stage3=environment/destroy_stage_3.png destroy.stage4=environment/destroy_stage_4.png destroy.stage5=environment/destroy_stage_5.png destroy.stage6=environment/destroy_stage_6.png destroy.stage7=environment/destroy_stage_7.png destroy.stage8=environment/destroy_stage_8.png destroy.stage9=environment/destroy_stage_9.png enchanting_table.book=entity/enchanting_table_book.png enchanting_table.book_shadow=entity/enchanting_table_book_shadow.png entity.arrow=item/arrows.png entity.boat.acacia=entity/boat/boat_acacia.png entity.boat.birch=entity/boat/boat_birch.png entity.boat.darkoak=entity/boat/boat_darkoak.png entity.boat.jungle=entity/boat/boat_jungle.png entity.boat.oak=entity/boat/boat_oak.png entity.boat.spruce=entity/boat/boat_spruce.png entity.fishhook=entity/fishhook.png entity.lead.knot=entity/lead_knot.png entity.lead.rope=entity/lead_rope.png entity.minecart=entity/minecart.png entity.piston.arm=entity/pistonarm/pistonArm.png entity.piston.arm.sticky=entity/pistonarm/pistonArmSticky.png entity.sign=item/sign.png experience_orb=entity/experience_orb.png gui.background=gui/background.png gui.background.panorama.overlay=gui/background/panorama_overlay.png gui.bg32=gui/bg32.png gui.book=gui/book.png gui.default.world=gui/default_world.png gui.enchanting.table=gui/enchanting_table.png gui.grey.border=gui/greyBorder.png gui.gui=gui/gui.png gui.gui2=gui/gui2.png gui.icons=gui/icons.png gui.pumpkinblur=misc/pumpkinblur.png gui.purple.border=gui/purpleBorder.png gui.spritesheet=gui/spritesheet.png gui.spritesheet.removeme=gui/spritesheet_removeme.png gui.spritesheet2=gui/spritesheet2.png gui.title=gui/title.png gui.title.edu=gui/titleEdu.png gui.title.original=gui/titleOriginal.png gui.title.vr=gui/titleVR.png gui.topbar=gui/TopBar.png gui.touchgui=gui/touchgui.png gui.touchgui2=gui/touchgui2.png gui.widgets=gui/widgets.png mob.bat=mob/bat.png mob.blaze=mob/blaze.tga mob.cat.black=mob/cat/blackcat.png mob.cat.ocelot=mob/cat/ocelot.png mob.cat.red=mob/cat/red.png mob.cat.siamese=mob/cat/siamese.png mob.chicken=mob/chicken.png mob.cow=mob/cow.png mob.cow.mooshroom=mob/mooshroom.png mob.creeper=mob/creeper.png mob.creeper.armor=mob/creeper_armor.png mob.dummy=mob/dummy.png mob.enderman=mob/enderman.tga mob.ghast=mob/ghast.png mob.ghast.shooting=mob/ghast_shooting.tga mob.horse.armor.diamond=mob/horse/armor/horse_armor_diamond.png mob.horse.armor.gold=mob/horse/armor/horse_armor_gold.png mob.horse.armor.iron=mob/horse/armor/horse_armor_iron.png mob.horse.armor.leather=mob/horse/armor/horse_armor_leather.tga mob.horse.armor.none=mob/horse/armor/horse_armor_none.png mob.horse.black=mob/horse/horse_black.png mob.horse.brown=mob/horse/horse_brown.png mob.horse.chestnut=mob/horse/horse_chestnut.png mob.horse.creamy=mob/horse/horse_creamy.png mob.horse.darkbrown=mob/horse/horse_darkbrown.png mob.horse.donkey=mob/horse/donkey.png mob.horse.gray=mob/horse/horse_gray.png mob.horse.markings.blackdots=mob/horse/horse_markings_blackdots.png mob.horse.markings.none=mob/horse/horse_markings_none.png mob.horse.markings.white=mob/horse/horse_markings_white.png mob.horse.markings.whitedots=mob/horse/horse_markings_whitedots.png mob.horse.markings.whitefield=mob/horse/horse_markings_whitefield.png mob.horse.mule=mob/horse/mule.png mob.horse.skeleton=mob/horse/horse_skeleton.png mob.horse.white=mob/horse/horse_white.png mob.horse.zombie=mob/horse/horse_zombie.png mob.husk=mob/husk.png mob.iron_golem=mob/iron_golem.png mob.models=models/mobs.json mob.pig=mob/pig.png mob.pig.saddled=mob/pig_saddle.png mob.rabbit.black=mob/rabbit/blackrabbit.png mob.rabbit.brown=mob/rabbit/brown.png mob.rabbit.gold=mob/rabbit/gold.png mob.rabbit.salt=mob/rabbit/salt.png mob.rabbit.toast=mob/rabbit/toast.png mob.rabbit.white=mob/rabbit/white.png mob.rabbit.white_splotched=mob/rabbit/white_splotched.png mob.saddle=mob/saddle.png mob.sheep=mob/sheep.tga mob.silverfish=mob/silverfish.png mob.skeleton=mob/skeleton.png mob.skeleton.wither=mob/wither_skeleton.png mob.slime=mob/slime.png mob.slime.lava=mob/magmacube.tga mob.snow_golem=mob/snow_golem.png mob.spider=mob/spider.tga mob.spider.cave=mob/cave_spider.tga mob.squid=mob/squid.png mob.stray=mob/stray.png mob.stray.overlay=mob/stray_overlay.png mob.villager.butcher=mob/villager/butcher.png mob.villager.farmer=mob/villager/farmer.png mob.villager.librarian=mob/villager/librarian.png mob.villager.priest=mob/villager/priest.png mob.villager.smith=mob/villager/smith.png mob.witch=mob/witch.png mob.wolf=mob/wolf.png mob.wolf.angry=mob/wolf_angry.png mob.wolf.tame=mob/wolf_tame.tga mob.zombie=mob/zombie.png mob.zombie.pig=mob/pigzombie.png mob.zombie.villager.butcher=mob/zombie_villager/zombie_butcher.png mob.zombie.villager.farmer=mob/zombie_villager/zombie_farmer.png mob.zombie.villager.librarian=mob/zombie_villager/zombie_librarian.png mob.zombie.villager.priest=mob/zombie_villager/zombie_priest.png mob.zombie.villager.smith=mob/zombie_villager/zombie_smith.png sky.clouds=environment/clouds.png sky.moon=environment/moon_phases.png sky.rain=environment/rain.png sky.snow=environment/snow.png sky.sun=environment/sun.png sky.weather=environment/weather.png`;
+const LEGACY_PATHS = new Map(
+  LEGACY_PATHS_RAW.trim().split(/\s+/).filter(Boolean).map(pair => {
+    const i = pair.indexOf('=');
+    return [pair.slice(0, i), pair.slice(i + 1)];
+  })
+);
+
+const ASSET_BY_ID = new Map(ALL.map(a => [a.id, a]));
+const ASSET_BY_LOWER = new Map(ALL.map(a => [a.id.toLowerCase(), a]));
+
+function coreNormStem(s) {
+  return String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+function coreLookupId(id) {
+  if (!id) return null;
+  const exact = ASSET_BY_ID.get(id);
+  if (exact) return exact.id;
+  const lower = ASSET_BY_LOWER.get(String(id).toLowerCase());
+  return lower ? lower.id : null;
+}
+function coreBasename(noext) {
+  const i = noext.lastIndexOf('/');
+  return i < 0 ? noext : noext.slice(i + 1);
+}
+
+const BLOCK_ALIASES = {
+  netherbrick: 'block.nether.brick'
+};
+const ITEM_ALIASES = {
+  clock: 'item.clock.item',
+  compass: 'item.compass.item',
+  comparator_off: 'item.comparator',
+  repeater_off: 'item.repeater',
+  fish_cod_cooked: 'item.fish.cooked',
+  fish_cod_raw: 'item.fish.raw',
+  fish_cooked: 'item.fish.cooked',
+  fish_raw: 'item.fish.raw'
+};
+const MOB_ALIASES = {
+  redcow: 'mob.cow.mooshroom',
+  mooshroom: 'mob.cow.mooshroom',
+  lava_slime: 'mob.slime.lava',
+  magmacube: 'mob.slime.lava',
+  zombie_pigman: 'mob.zombie.pig',
+  pigzombie: 'mob.zombie.pig',
+  skeleton_horse: 'mob.horse.skeleton',
+  zombie_horse: 'mob.horse.zombie',
+  wither_skeleton: 'mob.skeleton.wither',
+  iron_golem: 'mob.iron_golem',
+  iron_golem_crackiness_high: 'mob.iron_golem',
+  snow_golem: 'mob.snow_golem',
+  cave_spider: 'mob.spider.cave',
+  zombie_villager_butcher: 'mob.zombie.villager.butcher',
+  zombie_villager_farmer: 'mob.zombie.villager.farmer',
+  zombie_villager_librarian: 'mob.zombie.villager.librarian',
+  zombie_villager_priest: 'mob.zombie.villager.priest',
+  zombie_villager_smith: 'mob.zombie.villager.smith'
+};
+
+const EXACT_PATH_TO_ID = new Map();
+(function buildExactPathMap() {
+  const put = (p, id) => {
+    const canonical = coreLookupId(id);
+    if (canonical) EXACT_PATH_TO_ID.set(p.toLowerCase(), canonical);
+  };
+  put('textures/blocks/lava_flow', 'atlas.lava.flow');
+  put('textures/blocks/lava_still', 'atlas.lava.still');
+  put('textures/blocks/water_flow', 'atlas.water.flow');
+  put('textures/blocks/water_still', 'atlas.water.still');
+  put('textures/blocks/portal', 'atlas.portal');
+  put('textures/flame_atlas', 'atlas.fire');
+  put('textures/particle/particles', 'atlas.particles');
+  put('textures/misc/enchanted_item_glint', 'item.glint');
+  put('textures/misc/pumpkinblur', 'gui.pumpkinblur');
+  put('textures/entity/arrows', 'entity.arrow');
+  put('textures/entity/arrow', 'entity.arrow');
+  put('textures/entity/chest/normal', 'item.chest');
+  put('textures/entity/chest/double_normal', 'item.chest.double');
+  put('textures/entity/chest/trapped', 'item.chest.trapped');
+  put('textures/entity/chest/trapped_double', 'item.chest.trapped.double');
+  put('textures/map/map_background', 'item.map.background');
+  put('textures/map/map_icons', 'item.map.icons');
+  put('textures/painting/paintings_kristoffer_zetterstrand', 'item.art');
+  put('textures/items/clock', 'item.clock.item');
+  put('textures/items/compass', 'item.compass.item');
+  put('textures/items/comparator_off', 'item.comparator');
+  put('textures/items/repeater_off', 'item.repeater');
+  put('textures/items/fish_cod_cooked', 'item.fish.cooked');
+  put('textures/items/fish_cod_raw', 'item.fish.raw');
+  put('textures/blocks/netherbrick', 'block.nether.brick');
+  for (const mat of ['chain', 'chainmail', 'diamond', 'gold', 'iron', 'cloth', 'leather']) {
+    for (const n of [1, 2]) {
+      const base = mat === 'chainmail' ? 'chain' : (mat === 'cloth' ? 'leather' : mat);
+      put(`textures/models/armor/${mat}_${n}`, `armor.${base}_${n}`);
+      put(`textures/models/armor/${mat}_layer_${n}`, `armor.${base}_${n}`);
+    }
+  }
+  for (let n = 0; n < 10; n++) {
+    put(`textures/environment/destroy_stage_${n}`, `destroy.stage${n}`);
+    put(`textures/blocks/destroy_stage_${n}`, `block.destroy.stage.${n}`);
+  }
+  for (let n = 0; n < 6; n++) {
+    put(`textures/environment/overworld_cubemap/cubemap_${n}`, `background.panorama.${n}`);
+  }
+  put('textures/environment/clouds', 'sky.clouds');
+  put('textures/environment/moon_phases', 'sky.moon');
+  put('textures/environment/rain', 'sky.rain');
+  put('textures/environment/snow', 'sky.snow');
+  put('textures/environment/sun', 'sky.sun');
+  put('textures/environment/weather', 'sky.weather');
+})();
+
+const LEGACY_PATH_INDEX = new Map();
+const LEGACY_STEM_MAP = new Map();
+function coreAddLegacyPath(pathKey, id) {
+  if (!LEGACY_PATH_INDEX.has(pathKey)) LEGACY_PATH_INDEX.set(pathKey, id);
+}
+function coreAddLegacyStem(stem, id) {
+  const key = coreNormStem(stem);
+  if (!key) return;
+  let list = LEGACY_STEM_MAP.get(key);
+  if (!list) { list = []; LEGACY_STEM_MAP.set(key, list); }
+  if (!list.includes(id)) list.push(id);
+}
+(function buildLegacyIndexes() {
+  for (const [id, rawRel] of LEGACY_PATHS) {
+    const relLower = rawRel.toLowerCase().replace(/\\/g, '/');
+    const relNoExt = relLower.replace(/\.(png|tga|json)$/i, '');
+    coreAddLegacyPath('textures/' + relNoExt, id);
+    if (relNoExt.startsWith('mob/')) coreAddLegacyPath('textures/entity/' + relNoExt.slice(4), id);
+    if (relNoExt.startsWith('item/')) {
+      coreAddLegacyPath('textures/entity/' + relNoExt.slice(5), id);
+      coreAddLegacyPath('textures/items/' + relNoExt.slice(5), id);
+    }
+    if (relNoExt.startsWith('armor/')) coreAddLegacyPath('textures/models/armor/' + relNoExt.slice(6), id);
+    if (relNoExt.startsWith('environment/')) coreAddLegacyPath('textures/environment/' + relNoExt.slice(12), id);
+    coreAddLegacyStem(coreBasename(relNoExt), id);
+  }
+  for (const a of ALL) {
+    if (a.id.startsWith('mob.')) coreAddLegacyStem(a.id.slice(4), a.id);
+    if (a.id.startsWith('entity.')) coreAddLegacyStem(a.id.slice(7), a.id);
+  }
+  for (const [alias, id] of Object.entries(MOB_ALIASES)) coreAddLegacyStem(alias, id);
+})();
+
+function coreClassifyBedrockPath(noext, stem, srcExt, indexes) {
+  const exact = EXACT_PATH_TO_ID.get(noext);
+  if (exact) {
+    let score = 96;
+    if (noext.startsWith('textures/models/armor/')) {
+      const tail = exact.slice(exact.indexOf('.') + 1);
+      const suffix = tail.slice(tail.lastIndexOf('_') + 1);
+      let alt = '';
+      if (tail.startsWith('chain_')) alt = 'chainmail_' + suffix;
+      else if (tail.startsWith('leather_')) alt = 'cloth_' + suffix;
+      if (stem === tail) score = 100;
+      else if (stem === alt) score = 82;
+      else score = 78;
+    }
+    return { id: exact, score };
+  }
+
+  if (noext.startsWith('textures/blocks/')) {
+    const id = BLOCK_ALIASES[stem] || coreLookupId('block.' + stem.replace(/_/g, '.'));
+    if (id) return { id, score: 98 };
+  }
+  if (noext.startsWith('textures/items/')) {
+    const id = ITEM_ALIASES[stem] || coreLookupId('item.' + stem.replace(/_/g, '.'));
+    if (id) return { id, score: 98 };
+  }
+  if (noext.startsWith('textures/models/armor/')) {
+    const m = /^([a-z]+)(?:_layer)?_([12])$/.exec(stem);
+    if (m) {
+      let mat = m[1];
+      if (mat === 'chainmail') mat = 'chain';
+      else if (mat === 'cloth') mat = 'leather';
+      if (['chain', 'leather', 'diamond', 'gold', 'iron'].includes(mat)) {
+        const id = coreLookupId(`armor.${mat}_${m[2]}`);
+        if (id) return { id, score: 90 };
+      }
+    }
+  }
+
+  const terrainKey = indexes && indexes.terrain ? indexes.terrain.get(noext) : null;
+  if (terrainKey) {
+    const id = BLOCK_ALIASES[terrainKey] || coreLookupId('block.' + terrainKey.replace(/_/g, '.'));
+    if (id) return { id, score: 92 };
+  }
+  const itemKey = indexes && indexes.item ? indexes.item.get(noext) : null;
+  if (itemKey) {
+    const id = ITEM_ALIASES[itemKey] || coreLookupId('item.' + itemKey.replace(/_/g, '.'));
+    if (id) return { id, score: 92 };
+  }
+
+  const legacyId = LEGACY_PATH_INDEX.get(noext);
+  if (legacyId) return { id: legacyId, score: 86 };
+
+  if (noext.startsWith('textures/entity/') || noext.startsWith('textures/mob/')) {
+    const candidates = (LEGACY_STEM_MAP.get(coreNormStem(stem)) || [])
+      .filter(id => id.startsWith('mob.') || id.startsWith('entity.'));
+    if (candidates.length === 1) return { id: candidates[0], score: 74 };
+  }
+  if (/^textures\/gui\/[^/]+$/.test(noext)) {
+    const candidates = (LEGACY_STEM_MAP.get(coreNormStem(stem)) || [])
+      .filter(id => id.startsWith('gui.') || id.startsWith('background.'));
+    if (candidates.length === 1) return { id: candidates[0], score: 68 };
+  }
+  return null;
+}
+
+function coreClassifyBedrockImages(filePaths, indexes) {
+  const candidates = [];
+  const ignored = [];
+  for (const path of filePaths) {
+    const low = String(path).toLowerCase();
+    if (!/\.(png|tga)$/.test(low)) continue;
+    const srcExt = low.endsWith('.tga') ? 'tga' : 'png';
+    const noext = low.replace(/\.(png|tga)$/, '');
+    const stem = coreBasename(noext);
+    let res = coreClassifyBedrockPath(noext, stem, srcExt, indexes);
+    if (!res && noext.startsWith('images/')) {
+      const alt = 'textures/' + noext.slice(7);
+      res = coreClassifyBedrockPath(alt, stem, srcExt, indexes);
+    }
+    if (!res) { ignored.push({ path, reason: 'unsupported' }); continue; }
+    const asset = ASSET_BY_ID.get(res.id) || ASSET_BY_LOWER.get(res.id.toLowerCase());
+    if (!asset || asset.fmt === 'json') { ignored.push({ path, reason: 'unsupported' }); continue; }
+    const expectedFmt = asset.fmt;
+    const formatBonus = srcExt === expectedFmt ? 0.5 : 0;
+    candidates.push({
+      id: asset.id,
+      srcPath: path,
+      srcExt,
+      expectedFmt,
+      score: res.score + formatBonus,
+      baseScore: res.score
+    });
+  }
+  const best = new Map();
+  for (const c of candidates) {
+    const prev = best.get(c.id);
+    if (!prev) { best.set(c.id, c); continue; }
+    let better = c.score > prev.score;
+    if (!better && c.score === prev.score) {
+      if (c.srcExt === c.expectedFmt && prev.srcExt !== prev.expectedFmt) better = true;
+      else if (c.srcPath.length < prev.srcPath.length) better = true;
+    }
+    if (better) {
+      ignored.push({ path: prev.srcPath, reason: 'duplicate', target: c.id });
+      best.set(c.id, c);
+    } else {
+      ignored.push({ path: c.srcPath, reason: 'duplicate', target: c.id });
+    }
+  }
+  const mapped = [...best.values()].sort((a, b) => a.id.localeCompare(b.id));
+  return { mapped, ignored };
+}
+
+function coreParseJsonLoose(text) {
+  let raw = String(text == null ? '' : text).replace(/^\uFEFF/, '');
+  try { return JSON.parse(raw); } catch (e) { }
+  let stripped = '';
+  let inStr = false, quote = '', esc = false, lineCmt = false, blockCmt = false;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i], n = raw[i + 1];
+    if (lineCmt) {
+      if (c === '\n' || c === '\r') { lineCmt = false; stripped += c; }
+      continue;
+    }
+    if (blockCmt) {
+      if (c === '*' && n === '/') { blockCmt = false; i++; }
+      continue;
+    }
+    if (inStr) {
+      stripped += c;
+      if (esc) esc = false;
+      else if (c === '\\') esc = true;
+      else if (c === quote) inStr = false;
+      continue;
+    }
+    if (c === '"' || c === "'") { inStr = true; quote = c; stripped += c; continue; }
+    if (c === '/' && n === '/') { lineCmt = true; i++; continue; }
+    if (c === '/' && n === '*') { blockCmt = true; i++; continue; }
+    stripped += c;
+  }
+  let out = '';
+  inStr = false; quote = ''; esc = false;
+  for (let i = 0; i < stripped.length; i++) {
+    const c = stripped[i];
+    if (inStr) {
+      out += c;
+      if (esc) esc = false;
+      else if (c === '\\') esc = true;
+      else if (c === quote) inStr = false;
+      continue;
+    }
+    if (c === '"' || c === "'") { inStr = true; quote = c; out += c; continue; }
+    if (c === ',') {
+      let j = i + 1;
+      while (j < stripped.length && /\s/.test(stripped[j])) j++;
+      if (stripped[j] === '}' || stripped[j] === ']') continue;
+    }
+    out += c;
+  }
+  try { return JSON.parse(out); } catch (firstError) {
+    // Some legacy packs have stray trailing characters after the root object.
+    let startIdx = -1, depth = 0, inS = false, q = '', es = false;
+    for (let i = 0; i < out.length; i++) {
+      const c = out[i];
+      if (inS) {
+        if (es) es = false;
+        else if (c === '\\') es = true;
+        else if (c === q) inS = false;
+        continue;
+      }
+      if (c === '"' || c === "'") { inS = true; q = c; continue; }
+      if (startIdx < 0) {
+        if (c === '{' || c === '[') { startIdx = i; depth = 1; }
+        continue;
+      }
+      if (c === '{' || c === '[') depth++;
+      else if (c === '}' || c === ']') {
+        depth--;
+        if (depth === 0) {
+          try { return JSON.parse(out.slice(startIdx, i + 1)); } catch (e) { }
+          startIdx = -1;
+        }
+      }
+    }
+    throw firstError;
+  }
+}
+
+function coreParseAtlasIndex(text) {
+  const map = new Map();
+  let obj;
+  try { obj = coreParseJsonLoose(text); } catch (e) { return map; }
+  if (!obj || typeof obj !== 'object' || !obj.texture_data || typeof obj.texture_data !== 'object') return map;
+  const addPath = (p, key) => {
+    if (typeof p !== 'string') return;
+    const noext = p.replace(/\\/g, '/').toLowerCase().replace(/\.(png|tga)$/, '');
+    if (noext && !map.has(noext)) map.set(noext, key);
+    return;
+  };
+  for (const key of Object.keys(obj.texture_data)) {
+    const val = obj.texture_data[key];
+    const list = [];
+    const walk = (x) => {
+      if (typeof x === 'string') list.push(x);
+      else if (Array.isArray(x)) x.forEach(walk);
+      else if (x && typeof x === 'object') {
+        if (typeof x.path === 'string') list.push(x.path);
+        if (x.textures !== undefined) walk(x.textures);
+      }
+    };
+    if (val && typeof val === 'object') {
+      if (val.textures !== undefined) walk(val.textures);
+      else walk(val);
+    } else walk(val);
+    for (const p of list) addPath(p, key);
+  }
+  return map;
+}
+
+/* ---- TGA codec (uncompressed + RLE, truecolor / grayscale / colormapped) ---- */
+function decodeTGA(input) {
+  const b = input instanceof Uint8Array ? input : new Uint8Array(input);
+  if (b.length < 18) throw new Error('TGA file is too small');
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let p = 0;
+  const idLen = b[p++];
+  const cmapType = b[p++];
+  const imageType = b[p++];
+  const cmapStart = dv.getUint16(p, true); p += 2;
+  const cmapLen = dv.getUint16(p, true); p += 2;
+  const cmapDepth = b[p++];
+  p += 4; // x origin + y origin
+  const width = dv.getUint16(p, true); p += 2;
+  const height = dv.getUint16(p, true); p += 2;
+  const pixelDepth = b[p++];
+  const descriptor = b[p++];
+  p += idLen;
+  if (!width || !height) throw new Error('TGA has zero dimensions');
+
+  const baseType = imageType & 7;
+  const isRle = (imageType & 8) !== 0;
+  if (![1, 2, 3].includes(baseType)) throw new Error('Unsupported TGA image type ' + imageType);
+
+  let palette = null;
+  if (baseType === 1) {
+    if (cmapType !== 1 || !cmapLen) throw new Error('TGA is missing its color map');
+    const entryBytes = (cmapDepth + 7) >> 3;
+    palette = new Array(cmapStart + cmapLen);
+    for (let i = 0; i < cmapLen; i++) {
+      let r = 0, g = 0, bl = 0, a = 255;
+      if (entryBytes >= 3) {
+        bl = b[p++]; g = b[p++]; r = b[p++];
+        if (entryBytes >= 4) a = b[p++];
+        else if (cmapDepth === 16) { p--; /* handled below */ }
+      } else if (cmapDepth === 16) {
+        const v = dv.getUint16(p, true); p += 2;
+        r = ((v >> 10) & 31) * 255 / 31; g = ((v >> 5) & 31) * 255 / 31; bl = (v & 31) * 255 / 31; a = 255;
+      } else {
+        p += entryBytes;
+      }
+      palette[cmapStart + i] = [r, g, bl, a];
+    }
+  }
+  if (p > b.length) throw new Error('TGA header is truncated');
+
+  const pixelBytes = (pixelDepth + 7) >> 3;
+  if (pixelBytes < 1 || pixelBytes > 4) throw new Error('Unsupported TGA pixel depth ' + pixelDepth);
+  const total = width * height;
+  const out = new Uint8ClampedArray(total * 4);
+
+  const readPixel = () => {
+    let r = 0, g = 0, bl = 0, a = 255;
+    if (baseType === 1) {
+      let idx = 0;
+      if (pixelBytes === 1) idx = b[p++];
+      else if (pixelBytes === 2) { idx = dv.getUint16(p, true); p += 2; }
+      else throw new Error('Unsupported TGA color-map index size');
+      const c = palette[idx] || [0, 0, 0, 0];
+      return c;
+    }
+    if (baseType === 3) {
+      const v = b[p++];
+      if (pixelDepth === 16) { const v2 = b[p++]; r = g = bl = v; a = v2; }
+      else { r = g = bl = v; }
+      return [r, g, bl, a];
+    }
+    if (pixelDepth === 32) {
+      bl = b[p++]; g = b[p++]; r = b[p++]; a = b[p++];
+      if ((descriptor & 0x0f) === 0) a = 255; // attribute bits = 0: alpha byte ignored
+    }
+    else if (pixelDepth === 24) { bl = b[p++]; g = b[p++]; r = b[p++]; }
+    else if (pixelDepth === 16) {
+      const v = dv.getUint16(p, true); p += 2;
+      const hasAlpha = (descriptor & 0x0f) > 0;
+      if (hasAlpha) {
+        r = ((v >> 10) & 31) * 255 / 31; g = ((v >> 5) & 31) * 255 / 31; bl = (v & 31) * 255 / 31;
+        a = ((v >> 15) & 1) ? 255 : 0;
+      } else {
+        r = ((v >> 10) & 31) * 255 / 31; g = ((v >> 5) & 31) * 255 / 31; bl = (v & 31) * 255 / 31;
+      }
+    } else throw new Error('Unsupported TGA truecolor depth ' + pixelDepth);
+    return [r, g, bl, a];
+  };
+
+  const topToBottom = (descriptor & 0x20) !== 0;
+  const rightToLeft = (descriptor & 0x10) !== 0;
+  const put = (index, px) => {
+    const dst = topToBottom ? index : (height - 1 - Math.floor(index / width)) * width + (index % width);
+    let row = Math.floor(dst / width), col = dst % width;
+    if (rightToLeft) col = width - 1 - col;
+    const o = (row * width + col) * 4;
+    out[o] = px[0]; out[o + 1] = px[1]; out[o + 2] = px[2]; out[o + 3] = px[3];
+  };
+
+  let index = 0;
+  if (!isRle) {
+    while (index < total) {
+      const px = readPixel();
+      put(index++, px);
+    }
+  } else {
+    while (index < total) {
+      if (p >= b.length) throw new Error('TGA RLE data is truncated');
+      const head = b[p++];
+      const count = (head & 0x7f) + 1;
+      if (head & 0x80) {
+        const px = readPixel();
+        for (let k = 0; k < count && index < total; k++) put(index++, px);
+      } else {
+        for (let k = 0; k < count && index < total; k++) {
+          const px = readPixel();
+          put(index++, px);
+        }
+      }
+    }
+  }
+  return { width, height, data: out };
+}
+
+function encodeTGA(img, rle) {
+  const { width, height, data } = img;
+  const pixelBytes = width * height * 4;
+  const headerSize = 18;
+  let body;
+  if (!rle) {
+    body = new Uint8Array(pixelBytes);
+    let o = 0;
+    for (let i = 0; i < width * height; i++) {
+      const s = i * 4;
+      body[o++] = data[s + 2];
+      body[o++] = data[s + 1];
+      body[o++] = data[s];
+      body[o++] = data[s + 3];
+    }
+  } else {
+    const chunks = [];
+    const max = 128;
+    const getPx = (i) => {
+      const s = i * 4;
+      return [data[s + 2], data[s + 1], data[s], data[s + 3]];
+    };
+    const samePx = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[3] === b[3];
+    let i = 0;
+    while (i < width * height) {
+      let run = 1;
+      const px = getPx(i);
+      while (run < max && i + run < width * height && samePx(px, getPx(i + run))) run++;
+      if (run >= 2) {
+        chunks.push(0x80 | (run - 1), ...px);
+        i += run;
+      } else {
+        const start = i;
+        let count = 1;
+        i++;
+        let prev = px;
+        while (count < max && i < width * height) {
+          const next = getPx(i);
+          if (samePx(prev, next)) break;
+          if (i + 1 < width * height && samePx(next, getPx(i + 1))) break;
+          chunks.push(...next);
+          prev = next;
+          i++;
+          count++;
+        }
+        // build raw packet cleanly: header + pixels from start..start+count
+        const raw = new Uint8Array(1 + count * 4);
+        raw[0] = count - 1;
+        for (let k = 0; k < count; k++) {
+          const q = getPx(start + k);
+          raw[1 + k * 4] = q[0]; raw[2 + k * 4] = q[1]; raw[3 + k * 4] = q[2]; raw[4 + k * 4] = q[3];
+        }
+        chunks.length -= (count - 1) * 4;
+        chunks.push(...raw);
+      }
+    }
+    body = new Uint8Array(chunks);
+  }
+  const out = new Uint8Array(headerSize + body.length);
+  const dv = new DataView(out.buffer);
+  out[0] = 0; out[1] = 0; out[2] = rle ? 10 : 2;
+  dv.setUint16(3, 0, true); dv.setUint16(5, 0, true);
+  out[7] = 0;
+  dv.setUint16(8, 0, true); dv.setUint16(10, 0, true);
+  dv.setUint16(12, width, true); dv.setUint16(14, height, true);
+  out[16] = 32; out[17] = 0x28;
+  out.set(body, headerSize);
+  return out;
+}
+
+/* ---- minimal ZIP reader (stored + deflate via DecompressionStream) ---- */
+async function coreReadZip(input) {
+  const u8 = input instanceof Uint8Array ? input : new Uint8Array(input);
+  if (u8.length < 22) throw new Error('File is too small to be a ZIP archive');
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let eocd = -1;
+  const minPos = Math.max(0, u8.length - 22 - 65535);
+  for (let i = u8.length - 22; i >= minPos; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('Not a ZIP archive (missing central directory)');
+  const count = dv.getUint16(eocd + 10, true);
+  const cdOff = dv.getUint32(eocd + 16, true);
+  if (count === 0xffff || cdOff === 0xffffffff) throw new Error('ZIP64 archives are not supported here. Extract the pack folder and use "Choose folder".');
+  const dec = new TextDecoder('utf-8');
+  const files = new Map();
+  let p = cdOff;
+  for (let n = 0; n < count; n++) {
+    if (p + 46 > u8.length || dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true);
+    const csize = dv.getUint32(p + 20, true);
+    const usize = dv.getUint32(p + 24, true);
+    const nameLen = dv.getUint16(p + 28, true);
+    const extraLen = dv.getUint16(p + 30, true);
+    const commentLen = dv.getUint16(p + 32, true);
+    const lhOff = dv.getUint32(p + 42, true);
+    let name = dec.decode(u8.subarray(p + 46, p + 46 + nameLen)).replace(/\\/g, '/');
+    p += 46 + nameLen + extraLen + commentLen;
+    if (name.endsWith('/')) continue;
+    if (/^__MACOSX\//i.test(name) || /(^|\/)(\.DS_Store|Thumbs\.db)$/i.test(name)) continue;
+    if (lhOff + 30 > u8.length || dv.getUint32(lhOff, true) !== 0x04034b50) continue;
+    const lNameLen = dv.getUint16(lhOff + 26, true);
+    const lExtraLen = dv.getUint16(lhOff + 28, true);
+    const dataStart = lhOff + 30 + lNameLen + lExtraLen;
+    const end = dataStart + csize;
+    if (end > u8.length) continue;
+    if (usize > 128 * 1024 * 1024) continue;
+    const comp = u8.subarray(dataStart, end);
+    let data;
+    if (method === 0) data = comp.slice();
+    else if (method === 8) {
+      if (typeof DecompressionStream === 'undefined') {
+        throw new Error('This browser cannot decompress ZIP files. Extract the pack folder and use "Choose folder".');
+      }
+      const ds = new DecompressionStream('deflate-raw');
+      const stream = new Blob([comp]).stream().pipeThrough(ds);
+      data = new Uint8Array(await new Response(stream).arrayBuffer());
+    } else throw new Error('Unsupported ZIP compression method ' + method);
+    name = name.replace(/^\.\//, '');
+    if (!name || name.startsWith('/') || name.split('/').includes('..')) continue;
+    files.set(name, data);
+  }
+  return files;
+}
+/* ==== FENGUS CORE END ==== */
+
 /* ============================================================
    ZIP WRITER (store method, no compression)
    ============================================================ */
@@ -617,12 +1632,58 @@ function updateChipCounts(){
 /* ============================================================
    RENDERING — asset rows
    ============================================================ */
+const DEFAULT_IMG_SPECIAL = {
+  'item.art': 'images/art/kz.png',
+  'item.chest': 'images/item/chest/normal.png',
+  'item.chest.double': 'images/item/chest/double_normal.png',
+  'item.chest.trapped': 'images/item/chest/trapped.png',
+  'item.chest.trapped.double': 'images/item/chest/trapped_double.png',
+  'item.glint': 'images/misc/enchanted_item_glint.png',
+  'item.map.background': 'images/map/map_background.png',
+  'item.map.icons': 'images/map/map_icons.png',
+  'item.screenshot_frame': 'images/item/screenshot_frame.png'
+};
+/* TGA previews converted to PNG data URLs (from images/**\/*.tga) so they display in every browser */
+const DEFAULT_TGA_THUMBS = {"armor.leather_1":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAACSElEQVR42r2UvUsjQRiHn12WrKyILIKiTZpdSThwJY1FECyutxCxOqu76v4cyysEO1EL+ytOgzbCGlJ4kIkgClpsIbq7E2fdZK44Pe4jEEP0fvAyxcw7PLwfP7TW/B7NZlN/fv/OODg40Lu7u/rv+9cOkx56zLsAXF9f89bqCWCaBgCTk5P/HyAMQ6K4zcXFBe12u2fSp6Wy8VoAlhBCA+R5ztnZGZVKha+OjW3bKKUQQug8z+l2u1xeXuJ5HoB5eHiob29vWV5eHgrGSpIE0zQ5PT3FdV183ze+fPsOYOzs7OiTkxNs22Z6epooipiYmKCrNc/Qw8rQT5+9VNvb27pYLCKlJIoi1tbWjP8K8OZD+HGpZHyo+kMPmRBCb2xs6IEB1GOHvDt8VRqNxovWuG8LhBA6DEMqlQq+7xt7e3vacRw8z6NerzM/P0+tVmN0dBTLspibm6PZbDI7O8tzXq1WY3FxkXq9zurq6h/VtfoRJkmCZf18dnx8rIvFIufn50gpcRwHgIWFBdI0JUkSsizj4eGBLMvodDoAjI+PPxncv77XF8A0TZRSSClxXZcsy1BKUSgUkFKS5zmFQgGAq6sr4jhmZGSEm5sbXNel0WgQxzFhGPYGEELoVquF53kcHR1RrVZ/nWEYUiqVBur9oMZk3d3dcX9/T6vVolQqkWUZU1NT5HmOUoogCIwgCNja2tJBEKCUYn193QAol8vs7+/rsbExlFKsrKwMvD3G5uamdl0Xy7KQUmKaJmmaMjMzQ5qmQ1ttP/0A62ZoLOZJ2lAAAAAASUVORK5CYII=","armor.leather_2":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAABN0lEQVR42u2VsUrDUBhGz01ubQqXuDi42UDJUDo6+gwOLh31BQqOLq6O6kvoIAR8jjoUOmRoCwGDQwe9oFF6c82Nk66lQ+3Sb/ynw3c++EVd12wyHhvOFmALsAX4A5hOp3WSJPXGAPI8R0r57w3I4XBY53lOp9NBa81oNKonkwlRFJFlGf1+X6y1gWaziZSSh8sz7/H6wjPGEAQBv/e1K3DOUZYlz68Fx+dXTkqJ1hqAIAjWr0AphVKKwc2dS9OUsiwBMMZQFAUnh5H4dg6Ahu9hK4exFSpoYKyjteOzI30q57CVI3nKVhqyWPYNT49i8b6w7O+2MLbCE4KPhSVsNXjRXxzsKYyt8D3B26dZGWCp5MHtvZvP57TbbdI0pdfrMR6PieMYrTVhGJJlGd1ul9lsBrDSaH8AvXGFfCfqaaAAAAAASUVORK5CYII=","block.cactus.bottom":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABDElEQVR42qWTQVJCMRBEX88HBEr3nsMbeQ7WXM/TiAplpl0kH/L5FgvIJpVJp3umJ6OX91ceWYu2+873Ggn42O2xQZoi+pgUSCKz8LbfTTJACr5PRhIGnIkiZpIhWC80KwE7iRhYL01IwABAup7TlfxwNO4q7iREZhISJQtpU7IAnHfdMLH5eIF8nSA0kDYQbJZJEtWUvqSpp7V+qQI3K3h+utK9cnlCsBgG1PzogTobKLCrwNxE+C2FHC6Eh6Ppu+QxS+ecQE0xJIrFdsUECIHGLG6aKBER2CYiUIvh2ry0a2xOUBU/f2h9H6MJqCqr3vX/YEKwXY0Pas2ZpX3dJEL/D0ObxoeHSfeO8x+0KXFiW2IDMQAAAABJRU5ErkJggg==","block.cactus.side":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACB0lEQVR42mWTzW4TMRSFv3s9nkzz005TEG0k9kHs2LGARd+kT9YlEuIZskU8AEisIEKIih8pNG0nM/H4snCYocE729f2ud85loPzEsCKl4cAuElOuG3QoWP7viIsNxQvSgBkAADWRMKyARBlNywaprD9ekc2yqnfrVlfXqW92xYAHWTsj6xarAwgfzJCThScpOLDjOJ5ea841gGA8HHD+tV3AMuyeSGA2TYiaFfojj3MYX15hU49+dNRp0AfeyYXpwCS+VmR+jtSRAUZ+jQfC/yCbF7gphlI7JRIVGDXVrd610u1GrC05WcFephejm0g1gH757KOweDZhLiJaJGAirh7/UuuxOsWHTrCp4bbNz8Sg4PzUgDLzgaEb3Wnxp1lBKBarHDHnnw6woIl2aX8BSz3fDGJiMswaWnXTZI4L9CTDPGCBMGaiB57/Fz3GACiDoLgHuVsP1SsL6/wswIZCyZgGpGx+z8HB+dlghNbRAAcjOlyoCOPqICBiqNZNty83mPQ96GoONyDHJk7wnKT1JkiO2dk4joGWi1WVi1WhC8NtP097IBVixXbz5t++XeNTh1+XrB5u+qTyMDQUQ4SU2RzBWKCWCrtdegirkeO+ucNk4tTUT8r8LMCdzTAlZ64+zhx2XQQ3XSA24WJxnq7912IdUBMk1UP8/4zSaS9DlhrWBNh2J/5AyFG3mnsuufZAAAAAElFTkSuQmCC","block.cactus.top":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACHElEQVR42o2TP2/TQBiHnzvfuU7TREFQKbKKKlCHAlIXFpj4BmyMDBn7JVj4EBk9MWXjS1RiqmBohqpSpco4aoZiN4kd+84MV5umSIiTbrg/773P7/e+J3qjIc3IogR1GNB5O2B1ckM1zbl//vAOgLrbr/mP8TAYEOIuQ60PtilOU/yjLnVhQUJ5tqLzZoBZlqAF5nKN2guoraG6KACEzKKELEooTlM679zLsqOx14bFZM76fAmAuVyTjmOqq3yDSqjDAKDufwyprcHEJfr5FgDlRYG370NZtwTNuiFQjZ4mOB3H9I9D5K6HF2rqW4NQArRw+FjW3xcsJvNNgu77x6hwC5sZ0AJh5Majg09PEVq26A2BaKrQ/fAE/9U2ZlahX3SwS7OJHmqE9KiucrxQk32ZORN7oyG90RD/9Q5mVpGOY8qzFfXSZSe3eKF2Wa9y0nGMiUuqaU41zZH3HfVCTf84RO0F2GvjLs8qd2hq1F5A/zjEC3XbYKI3GpJFiZNw1EVIj7qswHPGkVvMrELuethr81cVZBYlrQQA4ddtVmFkK6sluly3XdkSALX/soPNbev6o8/7jsazrYkmLvEPtrG5pTxfkkXJn1a2txX+URcZSMqLAjNfo55toXZ98m9ZK684TV237ijXBo2Bi8mc4sdt+1EWkzm90ZBfX386t10Ai8l840M1VRD/muowEFmUiDvJoprmYnVyIwB+A4JVKVj5j451AAAAAElFTkSuQmCC","block.double.plant.fern.bottom":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACfklEQVR42l2Sy0rzXBSGn53sfgqCOJEekiYp9Ra0KdIb8EZE6AVUsPBJBg6ceg3ihbTYDryEhpyahDrxMCikh/0NNP31X7AHe+13rf28rCUuLy9Vu92m0+kwHo9RSpFlGUopLMtiNpshpeT09FQAKssyhBAAYjAYoJmmSZIk+L5PHMcAojxnZ2c4jgMgKpWKenl52WkGgwEAwvM89vb2lBCCTqfDaDQiSRKUUpimiRACKSWu6zIajVBKkec5x8fHAEK7ubkBEL7vM5vNiOMYwzBoNpucn5+zXq85Ojri6emJLMsARK1WAxDD4RB9f39fRVH013EcPj4+uLi44Pn5mbe3N97f31ksFvR6PT4/Pzk4OCBJkr+Hh4fi+2MkIEzTVGEYst1uqdVq1Ot1SkuTyYQkSQiCACkllmXxMzRN01QQBNi2jW3bnJyckGUZYRgynU7p9XrEcUyr1QIQQRCwWq2U53n/ETiOowCRpql6fHzEdV2yLMN1XaIoYrFYUBQFuq6rVqtFURRiOBx+ESyXS4qiIEkSVa/XsSwLy7KYz+dMp1OazSbL5RLDMKhWqyRJgpRS3d3dfY1RKcXt7S1SShXHMbqu0+12ieMY13VJ0xTf90nTlD9//tBoNNhut+L6+npngdfXVwDa7Tbr9ZooinBdl/F4TLl5pmkipQTYFe8aGIYBUFpB13XCMKTb7TKZTNA0jTRNWa1W/D80gO+OIo5jTNPENE3yPKdSqTCfz8nzHNu2y81UV1dXvwn6/T6A+iYR5eNms1Gapv3KNRoN9ZNAKPV17/f7VKtVyvHc398DqDAMAcTDwwMAnuftNDsCgFJQRul3s9n8yv8sBvgH+40x+lAQG1oAAAAASUVORK5CYII=","block.double.plant.fern.top":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACFElEQVR42qWTMUszQRCGn7m7HKS0MJ7r5eT+gigGg/grTG0r0VSCYGElgpLe/2BjaZfO4k57q8O4Sc6zszToORafCebTzoFlF/bdYeZ5Z0VV+Us4/DG8yaHb7VKr1RgOhxwdHf0q7vV6WGvZ2dmZraDb7QLoZLXb7ZmHnU6HXq831Zyfn88mODg4YDwey2AwoNls8l3U6XQAtN/v69XVFWmaztzLd4gnJycAurm5SZIkvL29CaCe57G2tkaSJHzpZdLmlMFX2fr+/k6WZVhrCcNQrbWsr69ze3uLtVYuLi5+urC/v4/jOGqMIY5jnp+fabVaVCoV4jgmiiKGwyGA7u7u/nRhfn4egDzPBVDHcej3+7y+vhKGIZeXl9TrdRzH+d3G4+Nj9vb2RER0aWkJz/vXWaPRACAIAkajEWVZ4rru74NkjMEYw+Pjo2RZxt3dHTc3NxRFQVEUBEFAHMf8b/MUou/7k12DIEBEaDQa+L6PtZbBYICIEEXRbAunp6c8PT1hjEFExBijeZ5TliVpmpJlGb7vs7y8TKVS4f7+/geD6SB8QcQYA8Dq6iqu6zIej7HWsr29LSsrKzO/z/v4+JCFhQVtNptcX1/r3Nwc1lpEhLIsKYoCVSUMQx4eHjRNU6rVKkmScHh4iOO6ruZ5zmg04uXlBWstURSxuLjI1tYW9XqdWq3GxsYGeZ5PGCigZ2dnfAId9O6K3LI46wAAAABJRU5ErkJggg==","block.double.plant.grass.bottom":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB7UlEQVR42m2SsW6rMBSGP1AXW5WCOsGE1ImNqTPKA5CVd+AxuvRJOmRtlw6VIuYs9caERDLEyoCgrWox+Q6VfcnNPYt94Bz/5/90gufnZwDbti1AUFUVgN1utz5vmsZqrYnjmMUZPD4+Eo7jyDiOCCEQQqCU4nw+40IpRRRFAERRhBCCZYRFUVAUBcYYjDEAnE4nsiwLqqpiGAaSJEEIQZ7nvkYIYZ+engjP57NXrKqKPM9t3/f0fX+htNlsAnePosgLhvM8M88z/wulFOv12u52O5ZCeZ77mptlw8vLC2maAgRuVKUUALvdjjiOr0TCruvouu4CjmvO89wOw0BZloEbHeDn58dDD+u6BghWq9US0IXK6+urvwsh+P7+vrTgXn54eGC/35OmKX3fo5Ti6+uLsiytlDJomgZjDKfT6a8FgLu7O5Ik4f393QL0fW+NMdbZkVKy3W6tE3LfjTG/D3Rdx+3t7RWDcRy952XuTj9BURRIKa8YuM37lwFAHMe/qwzQNA1N01CWJVpr0jRFCEHbtqxWK79k0zRhjCGKIs8tfHt74/7+3k7ThJTyyoabwgHMsozlpt50XecbjscjcRx7j1JKxnHEGEOapkzT5HPPoK5rtNYBwMfHB1prPj8/fYHWGoDD4YAx5uIfwB8YbCO1m41gPAAAAABJRU5ErkJggg==","block.double.plant.grass.top":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABoUlEQVR42qWSsarqQBCGvw02EYstUweEiEWwtQm+gO2Cj+BDpEiTN/ARhLS+QTrBQiyEVIJVQkCIICyp9hbX3RvPPXCK81e7M7Mz//z/CmMMv4H3NXC9Xv8r2u/35Hn+bY0YMngnDCDm87l7DJj7/Q4g1uv1R433Ha2iKNw5jmPiOEZrjdaatm1p25bD4fBvhTRNAVwSMDZmoZQSWZZR1zV1XQOYPM/x3oUmTVNWqxV1XYsoitzDy+VCWZaUZQlA13V0XecYeUoplFLugS2wEwDTNA1SSna7HYB5Pp/4vi+yLMMb0s7znO12SxiGYrlcApg4jvF93zVKksRNdy4MOw+VLoqCIAhomgalFEVRWLbOpRGAlBKAJEnc3hY292ZJ27Ycj0dsAw9gOp1+iGZ9j6JIAMxmM/q+t6sM9WF0Op0ATFVVzncAeweYTCb0fY/W2lroMHq9Xj/+9/F4zOPxcC5ZAZ0GFlVVibeFrtj+zCAI8H0fKSVSSrHZbP42sJTsfla0tyMOYRhyPp8ZDgAYfQ3Yu9aaxWIBQNM03G63j5jFHwtN+FuTEuOXAAAAAElFTkSuQmCC","block.double.plant.syringa.bottom":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB8klEQVR42oWTP0gcQRSHvycHgoWHJgTd1eLwtkjCVfa3WBwsadIKNnI2qSR/KlMHjoBlMGly2FyTIhjSLBEiZzoJSWG02TlShFkkkoSIDkmTl8KbVYPRVw7zvje/b2ZEVVlvbwCozXLCKODp4QN5ufiBW8vXAXR4fEgABaQ1sYbpGRrNGQAGAGyWY7OcOKmTujaAznamcc7hnAPQ1sSaLPxepg/Sz90vJ4AwCoiTunTTTanZhLGDCEDHpq7ijhytiTV/Au2mm9gsx0PkzfO3AFqdqmJ6RmyWM9+aY7Yz7acJQPjjhtZsQpzUMT0DII3mDKXqVBWAbrpJGAUKsN7ekIPvDoDh8SEArdmEMAowPSM+P8BAJZ7E9IyEUYDNcrbD1IsrmgGZb81JozkjAD4/gKgq/alFlCfbD7Eju3L07ZcC8npxh9WlDmEUFHsAqcSTxxL9TfQXxY7semln4P6qTc94D8cnWF3qAGh/gtgs58WVRwpwb3RFAE1dGy/RTy8A/UzaF+nfhCy8q+u1yqgAmny67yOckVgCqMSTrLc3JIwC9SJjTpoBWflzl63mPv9WIfF0VpvlfCynZKX3MlguqTV7BWjr8f7/AafL/4PBcglr9jiv+UIAwO1nN4t38OrOzrl7SlxQP78eclldCHBH7lLAXwfD+ZpnMj8sAAAAAElFTkSuQmCC","block.double.plant.syringa.top":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB7klEQVR42n2SP4sTURTFf0+CyhSBJVhkHivEzRQrrI1/ygwpAoMfQIQ0ktpqESRiuSgLlloa0gSW/QSDKeKkFLbZhDQzSSBhJoUsQoopbK7FZGYzm8ULj8e7953z3jn3IiJsr9nPBTdz/1t32ES/M2DuLSWYBnTbPebektticy87F/qdAYCEfgRA6EdiOzU8d6gqdjMHBKR6UM3VCo1Wnbm3VNWDqnjukJF2wSXZaebAoR+RPpSGEpGdSwkYFe5NcMbHAAJgOzUAVbH3dwkA5t4Szx2iLZPv996JMz5WgIy0i2O0ElI/QlsmjVY9kZACAUnBoR+pdSlW56UTKZaNxJtxpABJ63NvScXeT7oQTAOCaZCC0ZbJt+c/KJYNBbBexUpbZla3nZp47hAgIWi06oR+lH0vNXS9ilmv4qw7btxBWyYpOOdBKuPr6ANHoQOgzksnqYGqWDZE/3mc1d58bl57AFyzahhpV4V7E1glqWLZkNnlQp2dXuwMVa4LAK97T7NXNymZXS4A1K/T3wB02z20ZUroR2qHYJvk75Vwt6QA1Fnzgm67x1YnsJ0atxIAvHj/AEAePXnIehWrV1cfc2BtmQD5H/Q7A0I/IjXo5ZfDTM7h/WfZRL49+pRNZOHmGG9pz6JYNgiZSCplO/4B68c1xdDWlfEAAAAASUVORK5CYII=","block.fern":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA1ElEQVR42qWTsQ2EMAxFv083AQO4cZs2A2QCCgajYBImyCRuvIivISgEwnG6XyWRZb//rdA8z2glIoe7qqKnF240DIPji97tNAAIIWBZFp+mCarqGxX9RMDMtSXqElz5yznv6GYGM3NmpkcWcs5epscYu8HuDdqHlBK1BJv8ysrJwoZ7Iqga3RMw86G4nOtQuxmoqpsZbgg8pURdAhEhEdm3EGM8EDzJ4EBQo/fW2WZAzOxlakvwKAMRoXEcAQDrunpZbVvTs0CqihDC3W+k+v7Cn/oAsaN6SDm0Da0AAAAASUVORK5CYII=","block.fern.carried":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA70lEQVR42qWTMQ6CQBBF/xhjCCZk3QYTsSE2FFQcQT2KN/MWltZW9saCQprNVoRubACXhUWMv5vNZOb9P1nan3awJSO/U6u8hEszjGi5WjC+aG5vA4BNEuB6fnJ6WEPlJddU9BOBCD3TEjkJhvw9bqpG19BFBV1ULEKPJll43BQ327epAKAHg20H2A9xJskmqMVDVnoWatwegTFonECEntH8ITBDdWag8pJ1UWGEgONMkpNARj7JyG+vsE3RIZiSQYfARHed086AROhxs9UmmJSBjHxKj2sAwP3y4ua0do/LAqm8xCYJxn4jmfUMf+oN8hN9hO+XlLcAAAAASUVORK5CYII=","block.grass.side":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACoklEQVR42nWST2sbVxTFf+8pAQ0eyTMazIyFB8ty0lCMY2F3UYpNhU3ABAJeJIEkGy+yyCJfoIt+C1NCSEJ2CSGEtN0U+gdDNqXUxtaiTYJHkRF4JBR7Bns0HhfG04WiwVrkwoPLu4d7zrn3irW1tURKSRzHHB0dAaAoCr7vk8vlKBQKRFFEEATEcYyUkiiK8DwP27aRQgjCMCSXy6HrOoZh8Nerh0JRFMIwZHd3F8MwGBsbQ1VVoihiaGgI0zQ5PT1F5vN5Nn58LAqFAvv7+/i+D0A2m+XfX5+JkZERwjBESkmxWOTtb89Fp9Ph5OSEzZ+eCHFr4UuMmSX2t38H4Ovr95I/Xz4QfIovFm8m7/94Ib5auZv8/fqRKFk6jZYHQMnSET/cv0qz7WObGpOjBZ7+ssHCzATNdk9JHwxgzCyRa29imxpvtj9QsnQyl8dHaLQ8xi0dLzhGCsGwmqXmuPhBlDJpqoLr/IOmKhx2IzRVoVopk/n+zrf4QcRht/fys9fo7NTQVIWV+SkqF4o0Wh7VSjnNbVPjsBsRJwkZ21ABqFbKlCydcO8dw2qWw25Eo+URJwk1xyU3lMULjlMi29QAyNxenB4AN9v+QAMpBNOTowDpXABqjosUojcD29TSj37RDyJKlg6Qsp5V6gc9FZmFKZthNYsUYqC4Mj+Vyl+Zn6Jk6axv1VMrXLpCZ6fWs9CXFicJXnDM7MUi61t1htUsXWuOc8FeuqGa4zJu6XR2ajRaHuK7G9/QaHnp7vvDmRwtsL5V53NRrZQBkMDA4dQ//kez7eO4B2mz/hr7R1WtlHHcAxz3AGmbGs22n4LOxyGNlkez7fNm+wPVSpnV5TnWt+oszEwADCg7109Wl+cGWPOz1yht/ozjHqTgsxb7pP8DqkJSm7gTmIcAAAAASUVORK5CYII=","block.grass.side.snowed":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACMklEQVR42nWSzUsbURTFf5O4SODVzCgloxhMY6XUYA0KWUi0oVIoKUI2XdRuum/XQhf9M9p1V/0buimIWbfEWbjK6EC0M0GaN4QZnE2YLuJ7Nf04q/s+zj333nONNE1RkID1j1idAeIoAmBJCAAy/AEJHOyuAXARRVzcEG5DkS+iiIwiyJvs8S3CYavOkhBT6oetuhY6bNUxXu48ZH5jj58nXwH4fHyqK7h9/nB8ypvdNcq2hRdMUpZtC+Pj2xb9QUipaLKyMMenL9/Y2bhHfxAC6M8A8xt73Bl8p1Q06ZycU7Ytso+W7+IFkmXbQkbXZAyDgsjhuD5hlGglU+Tx3VNMkWcUJ5giT7NWIfv+1WO6PZ+MYTCKE2Y397nqOZgiT7tRpXZ/ES+QNGsVHZeKJqM4YZymzCiFZq0CgHvZoVA06Q9CjrpnlIomXiBx/aFuRbUMkN1eW2IUJ3iBZJym9AchBZHTdxnDYH1lQRMVHHdS9Qygh6Kg4rJt/UVUlarqss/rq5ONMgyatQpl2yKMEtqNKuM0xXF92o2qtm+cpsjoGh485arnTBIoBfW4ubrIUfeMgsgR21vMRD+Q0TWjOMFxfZZti6uegxdIjHcvtvECqb1Xw1lZmOOoe8b/oFrJAFOL0zk5pz8Icf2hTqZsVEvVrFVw/SGuPyR78GSd/iDECyTtRpUw+j19x/UxRR5T5PECSRglOi6IHMDEBYDXz7amVGc399m57Ex5X7Yt/a5EfwGL+SFzM6/kxwAAAABJRU5ErkJggg==","block.leaves.acacia":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAADJElEQVR42j2TOUsDawBFzzeLYxgzilFxq7SzEivBuKKEwUJQiAoujQj+Iv0JWliJDiaQuI3a2AhGBIcILiTikoyRmMTke8V7vvsLzj2XKzY3N6WqqiIUCknf94nH44yNjYn9/X0A+vv7ZUdHhwBwHAfbtkkkEnJiYkKEQiGp5HI5crkclmVRLpdZXFwUsVhMAti2ze3tLQcHB9L3fdbW1mR3d7csl8v4vs/Ozg5ia2sLgGKxKCuViri4uJArKyt8fX2xu7srZmZmZENDA/v7+8zOzvL4+IimaaK9vV1WKhUU/ksgEBCWZRGJREStViOTyWDbNsFgkD/KWq1GsVjEcRyq1Sqfn58ojuMQCARkfX299H0fgJ+fHy4vL3Ech4+PD76+vgBENpsViqJg2zYvLy/kcrl/CRobG3l5ecF1XRzHkZlMBtM0ATg8PCQYDGLbNslkUpqmKU5PT6Wu66JcLqNpmiafnp7QNE0IIWR9fT2maYqpqSmp67rM5/OiVqtxdXUlx8fHhe/7FItFjo+PpaqqKDMzM/T09GBZFtFolOXlZY6OjmQwGOT19RWApqYmGY1Gicfj8s/Z6OioqKurQ2lra+Pu7g7Hcfj+/iadTvP7+0smk+Fv+7e3N1KpFJFIRLiuy8bGBnV1dbJQKKDc3NyQTCYZGhoikUhQKpWYnJwUqqpiGIYwDENqmiY0TaNWq2EYhszn8xQKBUqlklCur68Jh8PCsixGR0eFaZpib29PJhIJAObm5giFQjIWiwkARVF4f3/n5+dHAIjd3V3peZ7o7e2VhmGQSqWE67rYtg1Aa2urfHt7Q0opQqGQvL+/5/LyUiiKIhcWFlA8zwNA13Wen58BWF5ell1dXRLA8zyRy+UAyGazBAIBAKrVKpVKBS0QCKDrOtvb2wwODmJZFqVSiXQ6zdnZGX/YkUgEgGQyyerqqqxWq7y/vwuxvr4uBwYGBMDJyYlUFIW+vj6am5v/f+BfjampKVRVFZ2dnfLh4YHz83OU4eFhHMcBYGRkRITDYdHS0gJAPB6XS0tLcnp6GkVR+P7+Fo7j4HkerusyPz/PP9NvkATF2i73AAAAAElFTkSuQmCC","block.leaves.acacia.carried":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACsUlEQVR42kWTy28cRRDGfzXTs97H7MoRSrIO4CjGxiAQF4QUybzuHMMBmYDCmT+KQ1DEgRPKgwgJEIgLUoTCgYdiYu+utTa2FxvP7MzuTE8Xh95d+lTd/XXVV199La982tHe3Uw2bsZqM+XklynJrhVmq7tV18OfJos9QLxqNO1bWd+ONSjHCoBpBjirJLtW4ueNzsHpwNLshgqweautm5+0Va2/O/xxghl+lwtA0ivZf5hL64rRlXfrVLnq0y/HcvH1JcKGcPzzVFVhclQxHlp58eO2OqsE80r7D32i8dAKCtNTB0DYEMrUUY4d6pSq8OTUKWXqfIJrN1p67UZrQdsVcPZHCUCZOqpcyQ4qeXI7FZmpMR057HjGIGoFTEe+YnMl1OlpRVj3yJNHBWHDx+2rRve/yaWzFmn/QSbOKnJ5q67PvFajfz+T1hWjQQRJz8ra+y0VI/z1RSoAF16u6envhQC0nvU4CQRz+foSUcdL0X2rjmkKw29zDRvC5NizeuGDWGudgCJxOt73I072rCxvRmpqywHpwM+lmihl4lAHxUxEgPLcUZw55o9X32syOa70+NGUIO1Z/nlcADB6PMWVSjqwQgCDrzOJV43272ci4f8msmOHnShp34pJdi3ZYbWglexZGpdCnSftbtXhTXTnjtdCBIrEMXiQCYC5dH2Jf3dKNm7GGkTCn58lkh9VC+tKCMW5b2d9O9bsoKL3lRd85Z06QXZQzYDCZOTjjQ9j3bzVVoAnn6diU2+R4swR1mRhJGcVMz84+CFn+aWaN1IJ2d92IeLcVACjX6dsfBSrVrBzJxWT7Hng7AdqZy3S/Khi+H2+aCPqCC2MIpAdVCKB6OSkon3VaHDh1WiRPdm1cv60lKjj37aeM7q+HevFN5ZAoH/PC5cdWs5+K+i+Xec/FRJ3EzHG6MsAAAAASUVORK5CYII=","block.leaves.big.oak":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAADJElEQVR42j2TOUsDawBFzzeLYxgzilFxq7SzEivBuKKEwUJQiAoujQj+Iv0JWliJDiaQuI3a2AhGBIcILiTikoyRmMTke8V7vvsLzj2XKzY3N6WqqiIUCknf94nH44yNjYn9/X0A+vv7ZUdHhwBwHAfbtkkkEnJiYkKEQiGp5HI5crkclmVRLpdZXFwUsVhMAti2ze3tLQcHB9L3fdbW1mR3d7csl8v4vs/Ozg5ia2sLgGKxKCuViri4uJArKyt8fX2xu7srZmZmZENDA/v7+8zOzvL4+IimaaK9vV1WKhUU/ksgEBCWZRGJREStViOTyWDbNsFgkD/KWq1GsVjEcRyq1Sqfn58ojuMQCARkfX299H0fgJ+fHy4vL3Ech4+PD76+vgBENpsViqJg2zYvLy/kcrl/CRobG3l5ecF1XRzHkZlMBtM0ATg8PCQYDGLbNslkUpqmKU5PT6Wu66JcLqNpmiafnp7QNE0IIWR9fT2maYqpqSmp67rM5/OiVqtxdXUlx8fHhe/7FItFjo+PpaqqKDMzM/T09GBZFtFolOXlZY6OjmQwGOT19RWApqYmGY1Gicfj8s/Z6OioqKurQ2lra+Pu7g7Hcfj+/iadTvP7+0smk+Fv+7e3N1KpFJFIRLiuy8bGBnV1dbJQKKDc3NyQTCYZGhoikUhQKpWYnJwUqqpiGIYwDENqmiY0TaNWq2EYhszn8xQKBUqlklCur68Jh8PCsixGR0eFaZpib29PJhIJAObm5giFQjIWiwkARVF4f3/n5+dHAIjd3V3peZ7o7e2VhmGQSqWE67rYtg1Aa2urfHt7Q0opQqGQvL+/5/LyUiiKIhcWFlA8zwNA13Wen58BWF5ell1dXRLA8zyRy+UAyGazBAIBAKrVKpVKBS0QCKDrOtvb2wwODmJZFqVSiXQ6zdnZGX/YkUgEgGQyyerqqqxWq7y/vwuxvr4uBwYGBMDJyYlUFIW+vj6am5v/f+BfjampKVRVFZ2dnfLh4YHz83OU4eFhHMcBYGRkRITDYdHS0gJAPB6XS0tLcnp6GkVR+P7+Fo7j4HkerusyPz/PP9NvkATF2i73AAAAAElFTkSuQmCC","block.leaves.big.oak.carried":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACsUlEQVR42kWTy28cRRDGfzXTs97H7MoRSrIO4CjGxiAQF4QUybzuHMMBmYDCmT+KQ1DEgRPKgwgJEIgLUoTCgYdiYu+utTa2FxvP7MzuTE8Xh95d+lTd/XXVV199La982tHe3Uw2bsZqM+XklynJrhVmq7tV18OfJos9QLxqNO1bWd+ONSjHCoBpBjirJLtW4ueNzsHpwNLshgqweautm5+0Va2/O/xxghl+lwtA0ivZf5hL64rRlXfrVLnq0y/HcvH1JcKGcPzzVFVhclQxHlp58eO2OqsE80r7D32i8dAKCtNTB0DYEMrUUY4d6pSq8OTUKWXqfIJrN1p67UZrQdsVcPZHCUCZOqpcyQ4qeXI7FZmpMR057HjGIGoFTEe+YnMl1OlpRVj3yJNHBWHDx+2rRve/yaWzFmn/QSbOKnJ5q67PvFajfz+T1hWjQQRJz8ra+y0VI/z1RSoAF16u6envhQC0nvU4CQRz+foSUcdL0X2rjmkKw29zDRvC5NizeuGDWGudgCJxOt73I072rCxvRmpqywHpwM+lmihl4lAHxUxEgPLcUZw55o9X32syOa70+NGUIO1Z/nlcADB6PMWVSjqwQgCDrzOJV43272ci4f8msmOHnShp34pJdi3ZYbWglexZGpdCnSftbtXhTXTnjtdCBIrEMXiQCYC5dH2Jf3dKNm7GGkTCn58lkh9VC+tKCMW5b2d9O9bsoKL3lRd85Z06QXZQzYDCZOTjjQ9j3bzVVoAnn6diU2+R4swR1mRhJGcVMz84+CFn+aWaN1IJ2d92IeLcVACjX6dsfBSrVrBzJxWT7Hng7AdqZy3S/Khi+H2+aCPqCC2MIpAdVCKB6OSkon3VaHDh1WiRPdm1cv60lKjj37aeM7q+HevFN5ZAoH/PC5cdWs5+K+i+Xec/FRJ3EzHG6MsAAAAASUVORK5CYII=","block.leaves.birch":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAADaklEQVR42jXSSy87bRwG4PuZzuhJDyIpsSplgzgsCBESCxoiFUVZaC2sfKIuG2GBCtKkEZGoksbExsKhLAQtbdMwptpJTaft7794816f4WLBYJBub2+Z2+2m399fnJ2dQRAE1tfXh56eHlxfX9P9/T1zu92w2WzQNA2RSIQGBwdZZ2cncbIso7e3F1arFZVKBWNjY0xRFIrH40gmk0gmk9A0jRwOB0wmE9ntdqpUKjCbzdjb2wPz+XxYXl7Gx8cHuVwuFgqFKBAIoFgs4vj4mM3NzVFjYyOi0Si8Xi/S6TQ0TWPt7e2kaRo4j8eDo6Mj6HQ6ls1msbGxwer1OnK5HGZmZmCxWCDLMmRZRr1eR7lchsvlQq1Ww8/PDzhBEOB2u8lqtZIkSSiXy/j7+4MoilBVFZIkoVgsAgCrVquM4ziEQiFkMhnIsgyuUCjAZrMhk8mgq6sLOzs7lMvlYDabcXFxgdPTU1gsFkxMTODg4ICcTiczmUwUj8dZpVIBW1xcpMnJSZTLZZZIJMhgMAAAm52dJUEQYDAYWLFYxNXVFX1/f7ORkRGIokh6vR46nQ7c/Pw8Ojo6MDAwAJ/PB7/fDwBksViQz+eRSqXQ0NBAPp8PjDFqamoCAAwPD7OGhgZwDocDz8/PCAaDUBQFr6+vqFaryOVy+N/X1xceHx8xPT3N7HY7Njc3YbPZqFQqgXt4eEAsFgMR4fz8HKqqYmVlhel0Ouh0OpZIJMhqtTKe51EqlRAOh6lQKKBUKqFWqzG2vr5OhUKBmc1meL1e7O/vo1QqwWKx0OjoKGttbSWO45BKpdjl5SWMRiNNTk6ipaWF5fP5/x5MTU3B6/WSXq+npaUl8DyPoaEhZjAYwPM8JEnCzc0N1tbWqL+/H62trWxra4tsNhvxLy8vcLlcEAQBn5+fkCQJfr+f9Ho9/v7+mCRJTJZl8vl8yGazMBqNSKfTqNVq0DQNnNFohCAI2N3dhaqq6O7uhqqqeHp6gt1ux8nJCURRxOHhIQAgFouhra2N/H4/IpEI4+7u7vD29oaFhQUmiiLC4TC9v79Dr9ezdDqN8fFxNDc3Q1EUYowhEAgwnueRzWbBcRzx4+PjiEajqNfr8Hg8TBAEFAoFOj09BQBaXV2F0+nE9vY2FEVh39/fUBQFoihidXUV/wD3Lq/bY0LYXgAAAABJRU5ErkJggg==","block.leaves.birch.carried":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAC40lEQVR42j2T2W8bBRDGf7Pe2I3jpCXO4cQOQeoRsBOQChS1RShBeQwPKAGVZ/64SohKSDwBaVNABVHSVm0OVOVwa8et1/G1Xtvra3d4cOJ5mhnNfPPNpxlZ+/66Pv71SFY2Utp2uxztWFgZWziz5I247j/ODWKAyfiYnuZqsryeVKPV6AIQGjbxej5WxpaJ2VE9Lz7NObwzNaIAq3eWdPW7JfV6PgC7f2cxXzzKCEDhpMbTrbREYxH98PN3abs9ffTzS7nyUYzgBZODZ29VVbGLTcpWXb78dlF9z8c4n/R0Ky0ApXxd1Id6tTVg1mp2aDU7qCq9jgeA+orb6PQBbq8t6K21awPava7HyWEJALfeoeP2KFsNefDDnoj05XAqLq1Gtw8QCg/hVPoTx6dHtF5tEQyZABy+yBMc7vtTiTF99vsric1f1O37x+L1fCR5I6HvpSbZ3jyW8emImkGDQrYmt79a0EDA4I+f/hOAuatRzR6UBCA6E1HTDCCGYC58Mkt4NARA6maCC+Ehnv/5WkPDJnaxCcAXX3+g4UgQt97R4ltHAKysLfHL42qOXAxRzDkAdNsebr2D7+lARICm06Zhtzhv/nT1MnbJ1cPneYzTbI30XgGA9G4Br+tTfOOIGMKTB2mZjI/p9uaxGAFjcEQtt0un3eM0VxPTythUCo0BLStrc2kiPABNfhZHJKEP7+0LgBjgOh2e3D8WAHPh41nepCusbKQ0MGSweXdHqv3dBcAwDJpOG4Dl9aSW83X++eVQorGILt6awyhbdQAMU3DKbr9wI6mrd5YUYOvHPWk1++det1uYwQAAvq94PcUcOkvs/pUlcTUKgNf1qRYaAxFPDkoD/9V+gZVvUqq+8vDevphW1gY4/0CNzV/SarHJztmPAAxHgoxPR1REKFsNMQKi1bLL1NyYGvPvTwzQrYwt+ddVCY8GAZiYGdXl9aReuz6DGPDvb0cCULEaZF8WWbw5x/+LF3uPlat/oQAAAABJRU5ErkJggg==","block.leaves.jungle":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACDUlEQVR42nWSMWsbQRCFv7Vlgo5zpYBPqNCqCIaDcxeLLVJdlTJgUOOY/AZXboILN/4hLu8npF/slAfXajEYY6FwV1zWdhQzKaQ75GBNM7vLvpn33ow6Pz8XrTV5npMkCU3kea4eHx+l2+0yHo/x3qs4jqUoCqy1pGlKURRssRZ5nrfnuq65vb1VdV2jtVZsiFcFkiTh5uZGBUGgtre35eTkRMIwVM458jwX59wrsNb6dYEgCDg8PBSA0WgEQK/XE++91HWtvPdL+h9+4L1fMtBaEwSBWtdfliXD4ZCyLFksFgCcHT8TzC84O37m4/gT1tpWwpv6tNYAiMgm+Vhr6byhS81mM4qiYDabEUURAJdX7zDmO5dXlru7u7apOj09lSRJCOYXaq+3w8Ovhez1drAP34iiiKenJ6qqIooiBciqc3tuTSzqr/LyIpJ+uWAUf2Y6nQJQVRXT6ZQsywBwziljDP1+H2MMW7u7uy2defWX3/OfvPwpAVSWZWpVSA0GA2mMa7oDdP43ZgUGkP39fQC63a4cHBywGqPEccybBfz7pUkAYRgymUxwznF9fd3QX/7zHq01zrnlHlhraXIYhipNU9UAmoVpcmN+M+pOlmUcHR0p5xzGGHHOyQYQWmvu7+9Z84JOY44xZuOyGGNaUJqmeO8lyzIF0Fk9NLSk2cA1qq3jxpj2PhgMxBjDPzpSDZaxAWE2AAAAAElFTkSuQmCC","block.leaves.jungle.carried":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABt0lEQVR42nWSvW7bMBRGj0hLMoM4keOmVlGgCNACgYaiXrt06GP0YfsaRocCQSYZGawkjhn9kOwgk5bS5C4kRfHe7zv3Rl9+nTq1lDzedMyuJviot5bnO4NIIrLrmH1pWHxL2N12VOuWxarfCwbxeNMNj0wvJUY79qXhrZgMD7OrCfXWAvB8Z7j4moS75t6iN+NEainHCmQakc5FuATAQjoXJOcCU7te/scaUzsAhFpK6q0d+QdQ7yXtzmKNOxZ42PH5pyO7TqjWbZ/AS34ZQYF70z7Vuj0y8P5EEgGwu+1oKhssAZizU/7+blG5ROX9N9Hc9z+JJEIkESdyzzzT1FvL9FKGlvrIirgvWBp0aY4QbePIzjTvvs9Qn1L0oXXtkwv7YbL0QpAVMSI5P0psnhzdQwudReU9XF0aVC7RpQnghrYm/5HpbJAoVYRUEUY7FqsktPEkl68n8JAApIr48GOK3hiqP+0ItKkdainRmwODat2ilrJfc4k6VNAbEwbGr0MOYRK936yIsY0LHoePRrNxKFqtWyaesG/Pa8OSFXEA6Fn4EItVQlbEI1kvpQYFA3i6NKRzwT/KUeYMz3hMbwAAAABJRU5ErkJggg==","block.leaves.oak":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAADJElEQVR42j2TOUsDawBFzzeLYxgzilFxq7SzEivBuKKEwUJQiAoujQj+Iv0JWliJDiaQuI3a2AhGBIcILiTikoyRmMTke8V7vvsLzj2XKzY3N6WqqiIUCknf94nH44yNjYn9/X0A+vv7ZUdHhwBwHAfbtkkkEnJiYkKEQiGp5HI5crkclmVRLpdZXFwUsVhMAti2ze3tLQcHB9L3fdbW1mR3d7csl8v4vs/Ozg5ia2sLgGKxKCuViri4uJArKyt8fX2xu7srZmZmZENDA/v7+8zOzvL4+IimaaK9vV1WKhUU/ksgEBCWZRGJREStViOTyWDbNsFgkD/KWq1GsVjEcRyq1Sqfn58ojuMQCARkfX299H0fgJ+fHy4vL3Ech4+PD76+vgBENpsViqJg2zYvLy/kcrl/CRobG3l5ecF1XRzHkZlMBtM0ATg8PCQYDGLbNslkUpqmKU5PT6Wu66JcLqNpmiafnp7QNE0IIWR9fT2maYqpqSmp67rM5/OiVqtxdXUlx8fHhe/7FItFjo+PpaqqKDMzM/T09GBZFtFolOXlZY6OjmQwGOT19RWApqYmGY1Gicfj8s/Z6OioqKurQ2lra+Pu7g7Hcfj+/iadTvP7+0smk+Fv+7e3N1KpFJFIRLiuy8bGBnV1dbJQKKDc3NyQTCYZGhoikUhQKpWYnJwUqqpiGIYwDENqmiY0TaNWq2EYhszn8xQKBUqlklCur68Jh8PCsixGR0eFaZpib29PJhIJAObm5giFQjIWiwkARVF4f3/n5+dHAIjd3V3peZ7o7e2VhmGQSqWE67rYtg1Aa2urfHt7Q0opQqGQvL+/5/LyUiiKIhcWFlA8zwNA13Wen58BWF5ell1dXRLA8zyRy+UAyGazBAIBAKrVKpVKBS0QCKDrOtvb2wwODmJZFqVSiXQ6zdnZGX/YkUgEgGQyyerqqqxWq7y/vwuxvr4uBwYGBMDJyYlUFIW+vj6am5v/f+BfjampKVRVFZ2dnfLh4YHz83OU4eFhHMcBYGRkRITDYdHS0gJAPB6XS0tLcnp6GkVR+P7+Fo7j4HkerusyPz/PP9NvkATF2i73AAAAAElFTkSuQmCC","block.leaves.oak.carried":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACsUlEQVR42kWTy28cRRDGfzXTs97H7MoRSrIO4CjGxiAQF4QUybzuHMMBmYDCmT+KQ1DEgRPKgwgJEIgLUoTCgYdiYu+utTa2FxvP7MzuTE8Xh95d+lTd/XXVV199La982tHe3Uw2bsZqM+XklynJrhVmq7tV18OfJos9QLxqNO1bWd+ONSjHCoBpBjirJLtW4ueNzsHpwNLshgqweautm5+0Va2/O/xxghl+lwtA0ivZf5hL64rRlXfrVLnq0y/HcvH1JcKGcPzzVFVhclQxHlp58eO2OqsE80r7D32i8dAKCtNTB0DYEMrUUY4d6pSq8OTUKWXqfIJrN1p67UZrQdsVcPZHCUCZOqpcyQ4qeXI7FZmpMR057HjGIGoFTEe+YnMl1OlpRVj3yJNHBWHDx+2rRve/yaWzFmn/QSbOKnJ5q67PvFajfz+T1hWjQQRJz8ra+y0VI/z1RSoAF16u6envhQC0nvU4CQRz+foSUcdL0X2rjmkKw29zDRvC5NizeuGDWGudgCJxOt73I072rCxvRmpqywHpwM+lmihl4lAHxUxEgPLcUZw55o9X32syOa70+NGUIO1Z/nlcADB6PMWVSjqwQgCDrzOJV43272ci4f8msmOHnShp34pJdi3ZYbWglexZGpdCnSftbtXhTXTnjtdCBIrEMXiQCYC5dH2Jf3dKNm7GGkTCn58lkh9VC+tKCMW5b2d9O9bsoKL3lRd85Z06QXZQzYDCZOTjjQ9j3bzVVoAnn6diU2+R4swR1mRhJGcVMz84+CFn+aWaN1IJ2d92IeLcVACjX6dsfBSrVrBzJxWT7Hng7AdqZy3S/Khi+H2+aCPqCC2MIpAdVCKB6OSkon3VaHDh1WiRPdm1cv60lKjj37aeM7q+HevFN5ZAoH/PC5cdWs5+K+i+Xec/FRJ3EzHG6MsAAAAASUVORK5CYII=","block.leaves.spruce":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABb0lEQVR42l2SsY3sMAxEH4VLl3A/rIDYwNnWtjVcLjDaUP0sVID5E1PQfSUyIJMczjx5v9+01vK6LomINDM5jiN77wDi7gkIkBGBu9e3uHs2IL/fL3POBBhj5HVdVNGcs262I+7OnJMGiKqiqmJmuPufyapad71xK0hVpQFLoqpKfX8+H2rKnJOI4FZRqxARIud5VgPMLFWVfWczQ1WJCDEzAFQ1f39/eTwe8gPUpBxjrCXLrLsh7r5P5vV6LQ+416Am3Lvm3QSASmAzU47jyFY/qSpjDHk+n+y+7K5HxCoGsvcucp7nH3mtNa7rWh5s69Bay977SgrI5u4558TMiIhVXFO3k713ASg2IoI250RVZYxRBfmf1J3CxUZ58QPInHM9FpG7uQXWrnStcJNWHbNSiIg9mdyIpZhxd2k3/1KwFEjl+k5nRFScq1Hb5Vcau4kRkRvGK9oysqmqlGmtNba8F+LunsdxiJnlzgEg/wBBIRcO+RaI8wAAAABJRU5ErkJggg==","block.leaves.spruce.carried":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABk0lEQVR42mWTMWvjQBCFv1GxCNTZoEoJCAyrwnCdSvm3W6Xbc6GFAxURKVKoW85RMymi2ez5thKDZt+8b97K8eVId+l0uk5SHSqNa5Tu0unb7zfiGsUPXsMYxA9el/vyX63wg9fPv5+0fat8H1VV4hoFSD9ujw07YQwCsD02ijAGcaVjvs0S14gfPNYEJDVXOuIaAfCD1+pQqSsdRT4OIPb9Pr1jKgDLfUnNy32hOTeEMYi8/nrVfVzavlVXOnLP9anGamZhFwWQwopt3+rHn4+kZA17cxrbLvaDB6DYfStAfarJVeIaZW/GNmCWwhiku3Ra7L55Apm4GNTm3KTLbZXTdRI5vhyfwWD0zY4xsnwYwJSDMAbqU23+0+qac/PP6qbrJDa+CRS7J8nHfwIpGTjNkvgNcb7NYgqA5Inba2map0xIXCMFoG3f6vbY0jZ2YPq0d3GlIzuacjDfZrGwZEFKSrnnHepPDnKF3GsYg8Q1Uh0qtUjbA8vfSwFIBo3m3GCXAInPfJvFXmwYg7R9q2EM8gUIpHJrQtXVYwAAAABJRU5ErkJggg==","block.reeds":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABLklEQVR42qWSMU4CQRSGv7eZ0pXETDNQ2NJAQii3woYLcIaNpYX9XoAr7AXsMDY0XkANyVaiBQ04zQaLTbaxGAuBLJOwG/V1M5n53//+98nm8w3AzbIpgOj2OYB7fdkASHfYqT2rdJ4AYFdbAEaTHnUV6RiA3EwBUDtFAFrjpSNHTn0uzMKl80SqDVX1wTorMW08wc5BMLQDqTYECKqH0A4k0jGRjtEmZJ2VNJXyL44zuZTo+njmRgHfYl3IrfHSqSaLvqCfWWD1o9vPrE3Ibyq0A1HrrCS1yZ85kLv32wNZhVkI4G7698yyKV/9ZwGcya/Yk7fTcbuGojxLAJLaxNnVljN+1lhlw8+kfgv2gu6wI4A7NVLQFFQVrMIsePp4cLUOGsBiNOkdOfoXBwDfNxeCkbwQVN4AAAAASUVORK5CYII=","block.tallgrass":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACuklEQVR42j2RQU4yaxBFT5UNRNGQH4PpCGqLYQICIazHmdty6hbcAAw0xAhEJCpgg0IkorYYCYHu7w18UpM7ubdS95ScnZ1RLBb5/v6m1+th2za9Xs9sbGwIQDabpdVqYds2o9GITCbDw8MD5XKZWq2Gpao0m01yuRwigohQKpUIgoB///4xn88REUKhEJ7nGcuyJJ1Or7xWJpMhHo/jeZ5RVQmHwzQaDRKJBB8fHyQSCZPP56VSqZh4PC6LxYJut4uqUq/Xjb6+vtLpdLi+vqZer5ufnx9UlZeXF7NcLmk0GvT7ffr9PgA3NzfGsixCoZBRVTSVSpnlcomqkslk+Pz8RFXp9/vMZjNUFVVFRJhOpyadTgvA1dUVjuOgjUaDarVqCoWCADiOw3Q6RVXJ5XK8v79TrVZNPp9nfX0d27ZNoVAgFApxcnIiWiqVUFW2trYQEYIgwPd9RIR2u81kMsFxHFqtFtFoVESEu7u7FURtNptks1nOz8+NiHBxcWFEhGQyyWAwMCLC2trar1mVWq2GiNDr9eh0Olg7Ozvy9vZmRASAP7UsC9u2JRKJmHA4TLFYZDabGVVluVyao6Oj36XJZHL16/39fRERJpMJlmUxHA7NaDTCtm1pNBq0220Abm9v8X0fYwz6+PjI36RSKQBOT0/l6ekJy7IAsG0bEWFvb48gCADwfZ8gCNDj42Nc16VYLLJYLBARPM9DRIhEIogInU4HEVmFRIRyuSwAluu6iAjNZhNjjAGoVCrmj8P/av6ufH5+5ujoCGMMg8EAy3EcRqMR29vbzOdzAFR1BfLw8HBV8Q8wwOXlpTk4OBDLdV1GoxHj8Zivry/y+Tyu6wIwn8/pdrur0HA4XFWKxWK/X7i/vze7u7v4vg9At9vF8zyMMYzHY0SE8XhMNBplc3MTgFgshud5APwHrelLd+uMuRoAAAAASUVORK5CYII=","block.tallgrass.carried":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACiklEQVR42k2S3XLaVhCAvz0IJEBCBGLAzl87cevJ5DaTl+hFZ/Ioebq+Qq86adpOnbrT+A8DxiAJJCEhtL2QoT03e3HO7n579pMfPr7h+HuPLC5Y3KZ4fZvFONG6XROA4anL9GKN17dZPWQ8fdlifpXw/K3Pze8hFsDdlxXDU5f9OTnroKXS8hsU+Q4AYwmb1VZNTaT3rHl4az192aLlN0hXWwXEWML4PKLdbRAvc9y+raNTT77+slDHq0uRlzzcJABMLlZqRfcZ8TInmG5YjlNtepYAhNON+kNH9sWC6YahazH+M1LHq0utbhTA+ENHd4UC8OSkSRJtAQhnG/J0x/9Pti70yUlTVJWrX5f4AwczPo+4+hzo6LUnKHRHTbK4AGD42iUNt1x9DvToVZtaw+D2bT3+roMY4f2HF2JOzjoANNo1VJWyUMpdRTT9e00SbfEHNveXMfvNTC5WByozPo/ov2jx6ac7ReGvn+eKgtdrEM42CiAih4Tr3wIAgsmGuy8Rpt1tHG5VHyMgRugc2eL2GhhLGHzrss0qtN221O7QqQg6A4ciKwHwh44ApNEWMcJqnul6keP2bJn9s+bhOgGF+8uYslS0BDO/jB97QndUVX3343MJZxtMNTJe3z5EfcTUnVKWihmdeoSzjME3bYq8IkmCHIBapQTz6xjg0BXg+KwjKFiL28qq2deYUiuUy0/LSpKaqeasie4/KZrndEcOWsLyLsXqPWuxmmc0O3V226q8GNkn4g+c/0zab0Ph5o9A/WFTrMVtwnqRkYQ5WbLj6FWb6H4DQJGXhNP0kB8vMhAhmKTYbatq8nAdq9u3D/IEk7QyUZUkzEGEJMyp24a6UwPAblsHW/8F9g9NffVKf8oAAAAASUVORK5CYII=","item.leather.boots":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAw0lEQVR42tVTOwqDQBCdDbax2wXL3SKmj1vGNnXQC+R+gp2XCB4h2m8YC9MKL5WLGkIKiyQPBob3mBnmJwDQGmxoJVYnCJZEnue+p6IoxDvOA4C3LMvAzKiqCtZafOIB/MAMvp/ADyPRUjIzmBmJllLLLabaUh+1gIjIGiUvx113SvaKiCiNo66s21mhNI5mulEhGtcLfwc396A0jjoiorJuh8b1ft/Xxt2NCnE+6ODtIZV1O4z+NHjKGRW+PI74/2d6AuLDh72bgRJhAAAAAElFTkSuQmCC","item.leather.helmet":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAArElEQVR42mP8//8/AyWAiYFCQLEBLNgEQ0JC/jMwMDA8PHdImYGBgUHeyO4uAwMDw5o1axgxFP///x8FBwcH/3/79u1/E0VRpSIPPeYiDz1mE0VRpW3btv03NTX9j66eCd3mWbNm4XRuY2Mjg5mZ2X/ahwHM34egYcAoonAXpwnY/B8cHPyfnYUZBZuamv7HFg60SQePHj0i3gRs0YgtukxNTbGKMw79vECxAQC8rJDTyJLoKwAAAABJRU5ErkJggg==","item.leather.horse.armor":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABH0lEQVR42tWTMUoDQRiFv3Fio0HYtRACjrmA7Ca9QrxI9CTewYvoFawsd5ZAGglxN1WK/QdShoTfIu6SWBmDhT8MDx7z3vy8xxhV5ZA54sDZy6AsS93GX21Qi5fLpe5l4L1XABHBOWfG4zEiouYnIXrvNY5jJpMJAFEU7ZdBHMeICEmS8Phw1woh4JwjhACqyrCH7XewRVFoURTa72BrbtjDZlmmVVXpzRW2G2FVlfq07vvGjuZwfrJ5rd1uc30BozkNpmlqbrvGzhYwFV3v1Diaw+kxvFebgMqy5PVjw9Xovdenl2z1XQzQen4rViLSEM45Ls9gtqDBEAJJkjRNpGlqmg2+aqEOJs/zHfFUdD0YDEye582d7TH/6y/8icEnVZif5X7AsDYAAAAASUVORK5CYII=","item.leather.leggings":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAw0lEQVR42mP8//8/AyWAiYFCwIIuEBISgtdJa9asYcRpQEhIyP9Zs2bh1Hzy5EkGMzOz/6dOnWKknReQbUMG5ubmxAciTHN9fT1DfX09aS5wN9EQY2BgYGAUUXgF82tISMj/uux4uDhOFzw8d0gs0VbtvZ265Ps3D26IERLH6oW7rz5jdSoucRQvyBvZvTp07pAYAwMDg4iCxisGBgZGfOJYXbDzzI1XTVMXviJWnOJ0wEQo/gmJY0QjrnjHJc5IaXYGAKwWWVVNYjA+AAAAAElFTkSuQmCC","mob.blaze":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAACHElEQVR42sWUy0tUYRiHn+9cR2fGmUFNEy+EGiQZWdJAoRCI0MKFq6BaBLUJcucumMWA61b9BVGbFq66LMQWRShlVpMXIpVqJEdtmtFJzzlzzvlaCELUbobTs3w378PvvQgppeQPro8jlxVEvwKrzrB4Or0GvmWamuHY7oovP1BFlL9LIYEY0cGHxbXNeaAAirRtF1CpMv8QaBOwD8Q8QLt41Qxx0FmNRcNVF9D+qnx6uEV3tB5QOBFrmHtg76k6qlbG67zgRKotIOTLnmskfJXOjkjhTakQb4obqCtie3Fnr6G2Tf28tWkjcbtGjrfwfn0H4MXU9vfkUEO9cS7cgjpzt6IEvPwPb2Fa7K4aRj7ZtxuJd106ytrKxvCV4tK9cb/j1RKlgbPbdeQ9C8NVMs+tQnYhL5pqnGLjQt5P3Kwwgdunwuebj/zSog5iriTKdVLyZJ69W/2i7osn3dl3WJf7REQqOO2DxJ89lsXVbGh/Ysxq7ekilLghH1Uk0K2Jky0+5o4vnaKGFqsNC4Co64msY/kDvtAbT6PPLJtWzrF91RSiRjU41u6qXz+61mtZ2VkKaaXGKE+WAXibKTEo7xMgCrPpnwDoozrJVIKAOfgDuYy9MZH+dphEoAJneiOs4zTfSbWRy9j/J4FkKkY2XaI1FQleQB89+IZNvebhPgQqUJ50yKZ3ATamKAUtoJHLlGlNxQHRPJQJfAS/Abm51MiylT1lAAAAAElFTkSuQmCC","mob.enderman":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAAA10lEQVR42r1UWw6EQAgrZM/A/c/HJdifrSE4T3UlmTDqjNBCEZwtAMDMAADuLnje4udFW18Z/E8Wea942So4fRn9ydTMwswCAD3cHckHF89xz/N32FB3PwIyaGaB++pzonfKoD3KayI52BNl4j8k0S6TC9FKblemtWyyKZvRnUhJnVhiojUBvSqfle+jHmHvLTGQkVUGsnJ2+onPnxX0V7qdQarCyphfKoFwVYS1nj2ltCR8zIEnR2xGXNH2WNIWoupHcpwFrIOuvhM22azOvTOt5po1ZLYvEeSfZGjajEUAAAAASUVORK5CYII=","mob.ghast.shooting":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAABsklEQVR42pVUQarDIBB9CZ+CUPAQEnAd3HbRE/QW3qWH8gAF+W6FkNW/QAMFqZv8xWdE0yTmPwiM0ZnRN/Ommed5jjEihADOOZaYpgnWWiilAKCwGWMIIWALjDGcTifs4SvGmA7HGKsOa7jf7xjHEcMwAAC6roPWGpfLperbAkAIYfclWyCfPDkADMMAY8yhmO1awCXO53Ox9t4X6zw5YRzHQ49oif49SClhrU3r1+uFI361fQBo/0u9Uio1Ifl2XfdxTghxqARfe9TXQCrQWsMYk2gXQuB2ux1ioHk+n3P+YylFUkkIYTfg1n5NVe2yoaZpSh/NhxACrLXJzlWT2865tHbOAQAejweMMSlmbscY0UopD9e+BillUgjFrcVv9zqXXqa1BheiIft6vTbEyFKalNB7X+0t59xfD6w5b92ccw5jzAcj1JBrvlujPDEgpfxIzhiD974YOnmD5nuMMTjnwBgrkhOb+SDLbe99WYI8+ZI+zjn6vm/6vm+UUsWF6RHOueLCFGOLTSlleQFKvlZTAPj++VkdOiRBYjJnZg/eezTv93s+qnMqAc2GI3Ogtv8LG583b0K1V1YAAAAASUVORK5CYII=","mob.horse.armor.leather":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABoElEQVR42u2UzUojQRSFT6WyaOiNBvxDXFgOLpTORiUoZOEDBJ9FX8TtvMPMC8xiAiEgBAKBWtRCTIEJIRryB2ZhSJvjqqMj6hSYHxd94ELdqkvdj3OrG5VKhSRRKBRIEv+L8XjsVOcak0W1Wp3qxc4AWutJ49P9Tam1ZrlcnhvMZBGNYt6RwCfq9/vErPV29lpr5vN5fgsHIp3srstZGeAEcHV99xStrbX/jOVt7loTSZDvn4VhSABIJpPi9UWpVArdbhdKKdFoNAgAw+EQSinxWaNISinhBFAqlQgAmUxGuNp5srshf/7+E0Z5Op0W1loOBoNJ7uzA+Z6QNw/A7XKAbDaLYrEIrfXTtN9A8qODJQ/AA2bS1MkBz/Ok7/vodDqLAZiXEmcH2/Li2Jfne0J6nic/+qwujn2Z2xJSCCGttWy32wTAr/4tE5e//oY/gm3cP75s1mo1Hu2sSQBotVoEgNWNZRyuvNSMRiM0m03U6/WvWUASQRBIksjlcpIkjDE0xrDX69EYw/dqphWLfwNYsGKAGCAGiAFigBhg4QDPH0LGeb6LLC0AAAAASUVORK5CYII=","mob.sheep":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAGbUlEQVR42r2XS4wcVxWGv1t169Fd/Z4H85BHRrYSm0AWcSQCKLKN4gABS0TiJbIJQhDYsQeELLHIGjZRpJgFgUAiS1EkkogkDsFCBqwIBxTGhjEerPGjZ7rH/ajqetyquizG3cp4ukkWnpxd3ZLu/fWfc/7zH6G15r1x7do1HQQBSZJw48YNFhYWKBQK7N27V7ALYdx+4DgOlUqFMAwxjK3frVaL3Qp5+0Ecx8RxjJSSRqNBrVZDCLFrAHYwoLUmCALSNMU0TXq9HlLKXQMgLly4oNM0JXnjDSGPHtVrfzolAMJYYUmD43cf5p8LC3oIKE1THMfhwIEDI1rOvniSPE0xpCQMfKoHPqM333lNGNImHvS566HH9P79+8fSaCRJgmmauMeOacMw8Htdbm40ufSfVXKVcHHPHu15HouLi7iuS5qmlMvl7WkLeghyVBxhSZNs7e+i1JjFKRTxylXeeenpiTmUSZKQZRmDwQApJWvNTb50z2EeeOyIVkqxsbGBEIL5+XmiKCLLMlzX3XZJnmvCwEeYEq9UJssz4ijGMARROKBQ9Can4PY2/KDxzI++zbHv/kRfOP28MA2DNFVUp2aZvudB/d8//06Y5AwCn7DfJReCxU89qlfffE5884c/H1+Ey8vL+ty5c/q1k0/y1S8ceV8Ad3/s4/z7zedFwXWx9t6vpbRIwoC1v74s0iigd7NFGPTI84xPf+MH+vLpXwtT6MldYJomtVqNp1949QMx4AcD0ixHZTn52nmxdYdk+t7PagxJpVKhUCiSp4ozJ0+INA4Ig95OABcvXtSXL1/Wtm3TaDT42cnn9FPPntLNZlOvrKxMzs+eQ7rxiaNaxRHonI/c97DWCFr/eEtIKen7PkmS8NATJ3ScKOLAHwnbNgBKKZRSWJYFQKfT2apOKSmVShPf9zwPy7K47/i3dK9zk813/yjcjx7ShtCgcxy3yL3Hv6NPP/NTYdkuDzz+Y2057s4uOPerJ0WpPoNbLFKuz6KSmDWdk+WaXEU88v0TYwFEK2dFkCpaf5Pc/+gTeuXMi8J1XaY++UV95exLIgoHvPvKL8Rdn3tca6259PovhdZiTA2YNk7RQxgmKvLpd28SRyEqHiClOZGBLFXkGgxpE0URAM23XxVJkiBMi31HvqZNU3Lp9WfF6lu/EWHQI8/UTgCWZRH6PqlK6G5uYkkTw5SUqw2SdHIJuMUSTrGEYdl0/vUXsf/BL2vXq3D17d+LhUMP69Uzp4TjFqg0psnTDDBI1E4A4iufPzz2ge99/RGe+u3LvPDKH9jN2CZEcRzrwWBAkiQ0m03m5+cpFAqUSiXxoU1DKSVKKaampqhWq6P8figAhqM4yzJM06Tf7+/qKAaQ7XZbp2mKYRjkeU6aprcGTE6WZUODoodjeHp6+o6mQyZJgmVZlMtllFKEYUi73aZUKuG6Lp7n0e126Xa7E4Xp/PnzemlpiUqlgpSSK1euYJomlmVhmuZQ5scCl0opsiyj3W4jhGBubo6ZmRlardboe9IYHsbBgwcZDAYEQTDylZZlEccx169fp16vU6vV7uw4fm+0223tOA5BEKC1Jk1TisUiUkriOEYpxcLCgrijAHq9nh4WqFIK3/cRQlAsFsmyDCEE1WqVMAyJ45jNzU1qtRozMzNirCve2NjQQRAwPT2NZVk4jvN/i23oosIwJIoipJQsLS1tzYkowrIsWq0WcRwzOztLq9UiDMPJttw0TarVKnme4zjO+zKQJAlhGJLnOXmeY1kW/X6fNE3xPA/XdcnzHNu2CcMQx3FGHbZNB9rttu73+9q2ber1+qjQ0jTVnU5nYn6uXr2KEII8z7dMreuSJAlTU1MYhkGr1aJUKlGv1/E8DyklWZZN9gPDfHa73ZEiet5kMzkssn379lGv1wnDEKUU/X4f3/exLIterzfyGIZh7HDTt96RdDodkiShWCximibr6+uYpkkURSwuLo4FUC6XMU2TMAyp1WojCbcsC9/3aTQaI6a01ti2zfr6OnNzc9sZiKKIMAzp9/usrq4SRRG+72PbNrZtT1awW6tbs9kkjmPyPEdrzXDP6Ha7RFGEUoogCPA8j0KhMF4JXdfFcRwcx0EIgRCCjY0NsixjZmZmvCn1faSUVKtVDMOgUqmQpilSypH6+b4/2jPb7fZYMRLLy8vaMIwRwiRJ0FqPtuPdWsuH8T8pAkWDdOsOXQAAAABJRU5ErkJggg==","mob.slime.lava":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAACBUlEQVR42sXVwWoTURQG4O8mo5SWokIr2BS02lBFIUIVfIaSfRaCb+Db6AO4EO0+6MKtO62YVQuprpqoWC1VS2tNMy7mipNppWlB/WFgzj3DPf/9z3/uhDRNm3K4WQ7afSZwBh8xhg+YwYs0VUR1agy0u1uOilJx4WWfs7E4TFY4OcFMidUDNqhOjVnb6A8QOQpCUYFzIdhGEuPPmI9KJFj92wps4mLITtzDfIVlfMuROqj4cRVILoQw0OMdvEuZTtnCxw7nY34cxe/XRkbA9va24yCZrND7zsxnVvukmK6w3OEakkJ+thBf293R7jMbwtCmHfBAoJnv8Tr6mIMplrqDHnhb8MQbVHHq146RYBIJbhxG4EZFc7nDiGz0xiv0OrRl0o9GNfL5fLzJkU07QGAJtQe5lSdYRCPGC5TvDE5KHqMhuBwoB9p9qgWCK4cQSGoNfMFdWqg9zWUfHm6iq1Gx5TRTbLfDlahAeZh7oNfD7VgsN2ct1GRKlB//WYHTIQx4ZrfLJ5kChmhBSYL7GYkWPMieGvRoLbJ3L9T39kL9VQj1g+6NuXhX9Lqs4NyJ7IJ5P8wYarD+iImFWDS2AzyLa3fxPL4XJcRalP01rmPpB/PjlL4O2YJW8vvE+9rRiKaM77eea+bHbL2hXn2i2d5Qv5RoThbGcPaQsdz3L/jXKPnP+Al92defCd6dtgAAAABJRU5ErkJggg==","mob.spider":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAAEH0lEQVR42o2UW1MURxiGn57umZ1dlvNhWfYAQqDECBHLlNEqb3Kba39AKr8rv8RbI5VCC4OKGmLE3QV2IUAE9jAzfcjFbgiWRnn7qqv68PTb7/cJ55yjp5lCDt/3aXcinLOkgoA40dTqB1z7ahoEVHd3Cfw0hdwYqTDF29o7ZqbKTIwNYazl+dYrVhavY63l5KzF5h9bzBanefzsFZ+Sd3EipQIEAEop/gObREkJPdTRkUGanQ7NZouok9DudPh1fZOjv0+ZL8+yur7OwdF7tNYszFyh2qhya/nqJwHERQfmylN4nuT07IwwFQCCRCfsNA65rH74/i4D/X1UdupIKclmQtJhSCeKeH/a5OHaxgfr1Vx5CgDnHEopnHNoY9DGAg5f+RQnx0mHIcZo/qzufRbg+dYmUnpMjReQnkcUJ6TDEOe6d3z0BZ0optlq02p3cA6stfhKoaTs2t7z3VqDEOLLFji4cXXpfL8nPNZfbpAkGmvtxwC+kmTSIZl0yL/nd0ldb3RljDnPx+d0a+kGQgiklFhn8aRgZXEZ6yypwP98Bi7q7s2v6UQxIEilfKT0AMHbnW2mJ0u0OzGplE+2L8Pmm9csLSziHPT3ZXDOcf/BQ/HznRVnjOX19hZLC4sYYwlTAZl0SBQnOOc+rIKLqu7XqB/VAYfWBiUlRmuccwS9lygpWd98gTGWOE748ZcnQhvD/QcPBcBPq+uiP5vhu29usvnmdwb7s0ipePz8KU9fPvuyA/++stqosTA913ME6oe7tNoxi1fmGR0ZItGa7OgUrn1Ms9XGmG5eEq15tLbBvdsr/Pb6BbeXV3rf47H69AnLC9f+H+DOyjWiOEFKCUIQBkE3E85hreXdXoXZ4gyZdBpjDKtPnnHv9g2GcyWOG1UerW1w99tlBvuzCCHoS4ck2tCJIqx1dKIIEIhiYdDN5KdxzhLFSTe9SqGNJtGmZ7VH42iPODHkR6fOw4oQGK3J58ao7u7TlwlxziGEQGvD2sarL4ZWTY7mabZaBIFPKvBRUlJpVIhiTW54kvrRHtP5MlJJXKzZO9yllCtSbdQACHzJSfuYVjvi8ERQyhURgDH2Uo1LDWb7ANiub5MfKRAnCYk2lHJFTs9aTOfLVOpVrs9f5eCvY7Q2nJw1GcwMo41FSY+x0WGSpJtqrQ3ZTJrksgC7+wfsH+3jHJydvmFqPM/YwMR503HOUcoV0dpQqdcAgZSCwniBIFB4QmCNYfdgh4nhSQAqjQqjAxOXAxgZHGCoVx4O12s4kCSaxlGD4zOFEIK50izz5VnAUWnUaBzXAZgYypFKdcvSV5LtvQqZTAql5OUAfF8hPYnDEcf6/PJu1xMUJoooTyA9gZEexhjKkyWk9DDaoo2h1Y4o5cpEcUxhvMDE2DAnp61LAfwDvS0NaM+k1SoAAAAASUVORK5CYII=","mob.spider.cave":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAAD1UlEQVR42o2Vz28bRRzFPzP7e22v7aRx2oTQ39BSqiAQBw6c4B/iL+HeM/8BPXJA4oA4gIQQLRW0TePUsfPDsdfe9e7OzgyHFokoP+p3mzdP833z9EYjrLWWtxBCgAzAlG8ZCRistYjWFYgiyKesrrTwogbDVMFwB+5uI0Z97n32AJnP6VcBWVGhpxMYvIDeFna0y3mQZ5ZCnBEJId7wsxlkM44HY77sCZicvBH0d7DpmKdP+/yZSm64GddkgRQW+f4dxOSQje3PzzUgTifggOODLk6J/id5J8IvviJKumT9HQTw0e0eO7lDoqaEfptnP3x/Su8K4fw3BpwAzhkmhAAnBF1hrb7UQD18TTwd0AxjJkaii5yrBlKlEf5ZvQvmNGPU+SfraqkEbl+JcFoJqqqRmWGYVnRVytQ0ScL6og7Is3U4A7OUgWubPfZtk+G0QlUllROStt/Deh5/jQ4v78CpjRv36NiCVhzwelJBEHJ9NeLVcELSjJjlFVprnHaH9fmAmw/v8fOgIl5dA+DRj4/FNzfvW92K2QgqjmuHExOgwyaR7/JhXOI74uJr+ycH+LrEOg6BVXgYBBrP1kQubCYSL45ws5QiaPL7XsZ3f/wiGpMxj358LAC+fflUYCx7tkn28jlBGPFJolC7/5D1d9H2kgTiuw/wtWJhDfZgCN0efjOiKGqaiwlrkeBV2KO70qZhFccHR1TdTVxrkPkMFScYa2ilI9Y31jjeH5Ku3UR6PsIY1JNf8e9vX5xApSpKrTEGdLKCsoJMCTSC1Hr0xwt0UTKfLzgqIJ/lqNkUgpAMyeK3n6iBGR578Sbm06+JelsIP8D6IfaDbUp9SQJeu8P1O9fpj1KE62DyBY1WA1yXWVbiS0OEIdUSv7eOPDkEK2m2Q4ZTxa2G5vmTv99Z2gsTcOuSAEvgufiOgyMs2fgYpSr8yKdBjVAFQhXYdEJQZwQ6J3AED7dazKy71Ktx1z7exsGQZzlu1GAlljA+QrbavNo7IlhbZTEcoVfWCeuCyJMsspy00qjKYl0J0mUmYxwBdaZI4oC715LlDBwNRnimpNlo0GmF7I5yHO3Q6SYcpwt0mqHjFlopypMxOvCJWw0IAuraYqWHIyXCGhqBzzSd82w4ZH3r6lIGJFET0ewQd9ukSlIjqIOIeVGxGkmq0T7qcIhRNV4rIek00XVNkaa4xZyNboTUFXpRsOIa9PiAKi/Ymy/3f7i0O9SOwz4gVI4VkroomBtDUI0x3XVIDyHpkJUltSpBhrRWIqq6ZrA/hmyOc2WNF9MFZnWD4MYtyoODpQz8Cx7A5qz1gcaRAAAAAElFTkSuQmCC","mob.wolf.tame":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAADQElEQVR42sWUTWwbRRTHfzO7tdcbe0lip1GhUBLXTdIIl0qtEyctlwpUhUi03JDgioQ4IIRA4oYQB85I5c7HgRsIJYA4FuWjRoFiJzGRmzoHEFHtxKntXa8t7w6HNpFQQpoGBL/T0+j9R/95894TSikA8rlF7t7dAgS6rtFuewCMXhhnL95+602klGiaxnvvf6DWbq2KarUKQDQapS9xkoMgt4NqrUYkYoEQmGYHlnUv3les6zs5UkpCoRDhcAee53FQ5HI2Rz63yMhYmq2tCluVCqCwHRspBJnZOTKzs7uE/U8+wWNHe+iNdgPQajW5+fOPtFotNjc3DmxA5BeXEPhc/24agIjmkHr+FUqlEp7v8UjEom7X+WlhHoCQYeI4NlJKgoEgzVYTAUipcebsOZaXsoDg3PkRbszN4PltXn39jX2qqEm++uQaE5NXmZi8Ss0zyUx/RiwWo9OykFIgpCRkmOj6EVIjYxiGwWj6ApYVIRIOMzD0FNHuLrK/LCAATZMUVpYYSY9zPpXevwLbTfj5h+8wPNgHwNkrr+1KnJ+ZwYpEMAyDRsNB03Q8z6ewssSjx08Qjcaw7ToN1+XOH78RTwwSDBr4vkdiaOhvDejbwcfTGa7dN7AXo+N7T8PwmST/BO2Fp3s5okd46cokRjSOXS7yxbcfMT//Jen0i/xeXOPyxHNcvvQsVlfnX8TL2SzffzMFCnqPHTuUgZ0vOAy3fl2h2Wyi6zoDw6cPdYcESCaH+PTdl3cOJy6Nkbn+wwPFSikajQZrxcKhHyFuzMyiaRqe5+ErRT63QGr0IrbjAILUWJrM3DyxaBTXbbC+vk5xtUB6/CKGEcJ1G1SrNSwrQql0h56eo5xOJh+uAuGODjyvje+1OXlqmHq9jlL3VipAd1cnrVYTx3Eo3i4gdYlSCqUUgUAA0zQpl8t8PTWFfMD23DUFxdU8RiBA3XGQQnCifwCBoO212dgoE+cUrusSDoepVmugFFJIbNsmGDQAgeu65PM5EvE+qrXawxk4/ng/XWYHFcdGaBoryzcZGX2Gum3j3+9P3/cplcpIKYknBtF1nZBpopSiUtnE930GBobRNB3TNP+7Kfg3kPzP/AnKKz47FuLVPwAAAABJRU5ErkJggg=="};
+
+function defaultImagePath(a){
+  if (a.fmt === 'json') return null;
+  if (DEFAULT_IMG_SPECIAL[a.id]) return DEFAULT_IMG_SPECIAL[a.id];
+  if (a.cat === 'gui' && a.id !== 'gui.pumpkinblur') return null;
+  if (a.id.startsWith('block.')) {
+    return `images/blocks/${a.id.slice(6).replace(/\./g, '_')}.${a.fmt === 'tga' ? 'tga' : 'png'}`;
+  }
+  if (a.id.startsWith('item.')) {
+    return `images/items/${a.id.slice(5).replace(/\./g, '_')}.${a.fmt === 'tga' ? 'tga' : 'png'}`;
+  }
+  const rel = LEGACY_PATHS.get(a.id);
+  if (rel && !rel.endsWith('.json')) return 'images/' + rel;
+  return null;
+}
+
+function defaultThumbHTML(a){
+  const path = defaultImagePath(a);
+  if (!path) {
+    const label = a.fmt === 'json' ? 'JSON' : 'GUI';
+    return `<div class="thumb thumbph" aria-hidden="true">${label}</div>`;
+  }
+  if (path.endsWith('.tga')) {
+    const data = DEFAULT_TGA_THUMBS[a.id];
+    if (data) {
+      return `<img class="thumb defaultthumb" src="${data}" alt="" loading="lazy" decoding="async" data-fallback="TGA">`;
+    }
+    return `<div class="thumb thumbph" aria-hidden="true">TGA</div>`;
+  }
+  return `<img class="thumb defaultthumb" src="${path}" alt="" loading="lazy" decoding="async" data-fallback="?">`;
+}
+
 function rowHTML(a){
   const f = state.files.get(a.id);
   const badge = `<span class="badge ${a.fmt}">${a.fmt.toUpperCase()}</span>`;
 
   if (!f) {
     return `<div class="asset" data-id="${a.id}">
+      ${defaultThumbHTML(a)}
       <div class="id">${a.id}</div>
       ${badge}
       <button class="pickbtn">Select</button>
@@ -642,6 +1703,8 @@ function rowHTML(a){
   if (f.err)       extra = `<div class="errline">✗ ${f.err}</div>`;
   else if (f.warn) extra = `<div class="warnline">⚠ ${f.warn}</div>`;
 
+  const editBtn = (a.fmt === 'png' || a.fmt === 'tga')
+    ? `<button class="editbtn" title="Edit image">✎</button>` : '';
   return `<div class="asset assigned" data-id="${a.id}">
     ${thumb}
     <div class="info">
@@ -650,6 +1713,7 @@ function rowHTML(a){
       ${extra}
     </div>
     ${badge}
+    ${editBtn}
     <button class="xbtn" title="Remove">✕</button>
   </div>`;
 }
@@ -799,8 +1863,18 @@ elList.addEventListener('click', e => {
   if (!row) return;
   const id = row.dataset.id;
   if (e.target.closest('.xbtn')) { removeFile(id); return; }
+  if (e.target.closest('.editbtn')) { openEditorForBuilderAsset(id); return; }
   if (e.target.closest('.pickbtn')) { openPicker(id); return; }
 });
+elList.addEventListener('error', e => {
+  const img = e.target;
+  if (!img || !img.classList || !img.classList.contains('defaultthumb')) return;
+  const ph = document.createElement('div');
+  ph.className = 'thumb thumbph';
+  ph.setAttribute('aria-hidden', 'true');
+  ph.textContent = img.dataset.fallback || '—';
+  img.replaceWith(ph);
+}, true);
 
 elChips.addEventListener('click', e => {
   const chip = e.target.closest('.chip');
@@ -982,8 +2056,8 @@ async function exportPack(){
   else toast('Pack exported', 'ok');
 }
 
-function downloadBlob(bytes, filename){
-  const blob = new Blob([bytes], { type: 'application/zip' });
+function downloadBlob(bytes, filename, mime){
+  const blob = new Blob([bytes], { type: mime || 'application/zip' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -1007,6 +2081,2362 @@ $('clearBtn').addEventListener('click', () => {
   toast('All textures cleared');
 });
 
+
+/* ============================================================
+   STUDIO HELPERS — modal, page nav, image helpers
+   ============================================================ */
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function decodePngBytes(bytes) {
+  const blob = new Blob([bytes], { type: 'image/png' });
+  let bmp;
+  if (typeof createImageBitmap === 'function') {
+    bmp = await createImageBitmap(blob);
+  } else {
+    bmp = await new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(blob);
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Invalid PNG image')); };
+      img.src = url;
+    });
+  }
+  const w = bmp.width || bmp.naturalWidth;
+  const h = bmp.height || bmp.naturalHeight;
+  if (!w || !h) throw new Error('PNG has zero dimensions');
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(bmp, 0, 0);
+  if (typeof bmp.close === 'function') bmp.close();
+  return { width: w, height: h, data: ctx.getImageData(0, 0, w, h).data };
+}
+
+async function canvasToPngBytes(canvas) {
+  return await new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if (!blob) { reject(new Error('Could not encode PNG')); return; }
+      blob.arrayBuffer().then(ab => resolve(new Uint8Array(ab)), reject);
+    }, 'image/png');
+  });
+}
+
+async function encodePngFromImageData(img) {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0);
+  return await canvasToPngBytes(c);
+}
+
+function imageDataToCanvas(img) {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0);
+  return c;
+}
+
+/* ---- modal ---- */
+let modalIsOpen = false;
+function openModal(title, buildBody, actions) {
+  $('modalTitle').textContent = title;
+  const body = $('modalBody'); body.innerHTML = '';
+  if (buildBody) buildBody(body);
+  const foot = $('modalActions'); foot.innerHTML = '';
+  for (const a of (actions || [])) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = a.label;
+    if (a.primary) b.className = 'btn-primary';
+    else if (a.danger) b.className = 'btn-danger';
+    b.addEventListener('click', async () => {
+      let result;
+      try { result = a.onClick ? await a.onClick() : undefined; }
+      catch (e) { toast(e.message || String(e), 'err'); return; }
+      if (a.close !== false && result !== false) closeModal();
+    });
+    foot.appendChild(b);
+  }
+  $('modalBg').hidden = false;
+  modalIsOpen = true;
+}
+function closeModal() {
+  const bg = $('modalBg'); if (!bg) return;
+  bg.hidden = true; modalIsOpen = false;
+  $('modalBody').innerHTML = ''; $('modalActions').innerHTML = '';
+}
+function initModal() {
+  if (!$('modalBg')) return;
+  $('modalClose').addEventListener('click', closeModal);
+  $('modalBg').addEventListener('click', e => { if (e.target === $('modalBg')) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalIsOpen) closeModal(); });
+}
+
+/* ---- page navigation ---- */
+const STUDIO_PAGES = ['builder', 'converter', 'editor'];
+let activeStudioPage = 'builder';
+function showPage(name, updateHash) {
+  if (!STUDIO_PAGES.includes(name)) name = 'builder';
+  activeStudioPage = name;
+  document.querySelectorAll('.page[data-page]').forEach(el => { el.hidden = el.dataset.page !== name; });
+  document.querySelectorAll('#pageNav button[data-page]').forEach(b => {
+    const on = b.dataset.page === name;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const bf = $('builderFooter'), cf = $('converterFooter');
+  if (bf) bf.style.display = name === 'builder' ? '' : 'none';
+  if (cf) cf.style.display = name === 'converter' ? '' : 'none';
+  document.body.dataset.page = name;
+  if (updateHash !== false) {
+    try {
+      const target = name === 'builder' ? (location.pathname + location.search) : ('#' + name);
+      history.replaceState(null, '', target);
+    } catch (e) { location.hash = name; }
+  }
+  if (name === 'editor') {
+    requestAnimationFrame(() => { edOnShow(); });
+  }
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+
+function initPageNav() {
+  const nav = $('pageNav');
+  if (!nav) return;
+  nav.addEventListener('click', e => {
+    const b = e.target.closest('button[data-page]');
+    if (!b) return;
+    showPage(b.dataset.page, true);
+  });
+  window.addEventListener('hashchange', () => {
+    const h = (location.hash || '').replace('#', '').toLowerCase();
+    if (STUDIO_PAGES.includes(h) && h !== activeStudioPage) showPage(h, false);
+  });
+  const fromHash = (location.hash || '').replace('#', '').toLowerCase();
+  showPage(STUDIO_PAGES.includes(fromHash) ? fromHash : 'builder', false);
+}
+
+/* ============================================================
+   CONVERTER
+   ============================================================ */
+const CONV = {
+  files: new Map(),
+  rawName: '',
+  rootDir: '',
+  pathLookup: new Map(),
+  kind: '',
+  manifest: null,
+  resources: null,
+  itemIndex: new Map(),
+  terrainIndex: new Map(),
+  meta: { name: '', packId: '', desc: '', author: '', iconBytes: null, iconUrl: null },
+  idTouched: false,
+  includeMeta: false,
+  results: new Map(),
+  ignored: [],
+  stats: { total: 0, converted: 0, ignored: 0, warnings: 0 },
+  query: '',
+  showCount: 150,
+  busy: false
+};
+
+function convCleanPath(p) {
+  if (!p) return null;
+  let s = String(p).replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+/g, '/');
+  while (s.startsWith('/')) s = s.slice(1);
+  if (!s) return null;
+  if (s.split('/').includes('..')) return null;
+  if (/^__MACOSX(\/|$)/i.test(s)) return null;
+  if (/(^|\/)(\.DS_Store|Thumbs\.db)$/i.test(s)) return null;
+  return s;
+}
+function convGetFile(path) {
+  if (!path) return null;
+  const clean = convCleanPath(path);
+  if (!clean) return null;
+  const actual = CONV.pathLookup.get(clean.toLowerCase());
+  return actual !== undefined ? CONV.files.get(actual) : null;
+}
+function convDecodeText(bytes) {
+  return new TextDecoder('utf-8').decode(bytes).replace(/^\uFEFF/, '');
+}
+function convStatus(msg, cls) {
+  const el = $('convStatus'); if (!el) return;
+  el.textContent = msg || '';
+  el.className = 'conv-status' + (cls ? ' ' + cls : '');
+}
+function convProgressShow() {
+  const p = $('convProgress'); if (p) p.style.display = 'block';
+  const bar = $('convProgressBar'); if (bar) bar.style.width = '0%';
+}
+function convProgressHide() {
+  const p = $('convProgress'); if (p) p.style.display = 'none';
+}
+function convProgress(done, total, label) {
+  const p = $('convProgress'); if (p) p.style.display = 'block';
+  const bar = $('convProgressBar'); if (bar) bar.style.width = Math.min(100, Math.round(total > 0 ? done / total * 100 : 0)) + '%';
+  if (label) convStatus(label);
+}
+function convSetBusy(busy) {
+  CONV.busy = busy;
+  const ids = ['convZipBtn', 'convDirBtn', 'convIncludeMeta', 'convDownloadBtn', 'convToBuilderBtn', 'convPackName', 'convPackId', 'convDesc', 'convAuthor', 'convIconClear'];
+  for (const id of ids) { const el = $(id); if (el) el.disabled = busy || ((id === 'convDownloadBtn' || id === 'convToBuilderBtn') && CONV.results.size === 0); }
+  if (!busy) convUpdateFooterButtons();
+}
+
+function convDetectRoot(files) {
+  const candidates = [];
+  for (const [path, bytes] of files) {
+    const base = path.slice(path.lastIndexOf('/') + 1).toLowerCase();
+    if (base !== 'manifest.json' && base !== 'resources.json') continue;
+    const dir = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
+    let obj = null;
+    try { obj = coreParseJsonLoose(convDecodeText(bytes)); } catch (e) { obj = null; }
+    if (!obj) continue;
+    let kind = '', score = 0;
+    if (base === 'resources.json' && obj.resources && typeof obj.resources === 'object') { kind = 'legacy'; score = 100; }
+    else if (base === 'manifest.json') {
+      if (obj.pack_id && obj.textures && typeof obj.textures === 'object') { kind = 'fengus'; score = 120; }
+      else if (obj.header || Array.isArray(obj.modules)) { kind = 'bedrock'; score = 90; }
+    }
+    if (kind) candidates.push({ dir, kind, score, depth: dir ? dir.split('/').length : 0 });
+  }
+  if (candidates.length) {
+    candidates.sort((a, b) => b.score - a.score || a.depth - b.depth || a.dir.localeCompare(b.dir));
+    return candidates[0];
+  }
+  const dirs = new Map();
+  for (const path of files.keys()) {
+    const low = path.toLowerCase();
+    let matched = false;
+    for (const marker of ['/textures/', '/images/']) {
+      const idx = low.indexOf(marker);
+      if (idx >= 0) { const d = path.slice(0, idx); dirs.set(d, (dirs.get(d) || 0) + 1); matched = true; break; }
+    }
+    if (!matched && (low.startsWith('textures/') || low.startsWith('images/'))) {
+      dirs.set('', (dirs.get('') || 0) + 1);
+    }
+  }
+  if (dirs.size) {
+    let best = '', bestN = -1;
+    for (const [d, n] of dirs) {
+      if (n > bestN || (n === bestN && d.length < best.length)) { best = d; bestN = n; }
+    }
+    return { dir: best, kind: 'bedrock', score: 0 };
+  }
+  return { dir: '', kind: 'bedrock', score: 0 };
+}
+
+function convAnalyze() {
+  const info = {
+    kind: 'bedrock', manifest: null, resources: null,
+    itemIndex: new Map(), terrainIndex: new Map()
+  };
+  const manifestBytes = convGetFile('manifest.json');
+  if (manifestBytes) {
+    try { info.manifest = coreParseJsonLoose(convDecodeText(manifestBytes)); } catch (e) { info.manifest = null; }
+  }
+  const resBytes = convGetFile('resources.json');
+  if (info.manifest && info.manifest.header && (info.manifest.modules || info.manifest.format_version !== undefined)) {
+    info.kind = 'bedrock';
+  } else if (info.manifest && info.manifest.pack_id && info.manifest.textures && typeof info.manifest.textures === 'object') {
+    info.kind = 'fengus';
+  } else if (resBytes) {
+    try {
+      const r = coreParseJsonLoose(convDecodeText(resBytes));
+      if (r && r.resources && typeof r.resources === 'object') { info.kind = 'legacy'; info.resources = r; info.manifest = null; }
+    } catch (e) { }
+  } else if (info.manifest && !info.manifest.header && !info.manifest.pack_id) {
+    info.kind = 'bedrock';
+  }
+
+  if (info.kind === 'bedrock') {
+    const findIndexFile = (baseName, preferred) => {
+      const direct = CONV.pathLookup.get(preferred);
+      if (direct) return direct;
+      let best = null;
+      for (const p of CONV.files.keys()) {
+        if (p.toLowerCase().endsWith('/' + baseName)) {
+          if (!best || p.split('/').length < best.split('/').length) best = p;
+        }
+      }
+      return best;
+    };
+    const itemPath = findIndexFile('item_texture.json', 'textures/item_texture.json');
+    if (itemPath) {
+      try { info.itemIndex = coreParseAtlasIndex(convDecodeText(CONV.files.get(itemPath))); } catch (e) { info.itemIndex = new Map(); }
+    }
+    const terrainPath = findIndexFile('terrain_texture.json', 'textures/terrain_texture.json');
+    if (terrainPath) {
+      try { info.terrainIndex = coreParseAtlasIndex(convDecodeText(CONV.files.get(terrainPath))); } catch (e) { info.terrainIndex = new Map(); }
+    }
+  }
+  CONV.kind = info.kind;
+  CONV.manifest = info.manifest;
+  CONV.resources = info.resources;
+  CONV.itemIndex = info.itemIndex;
+  CONV.terrainIndex = info.terrainIndex;
+  return info;
+}
+
+function convDetectMeta(info) {
+  let name = '', desc = '', author = '', packId = '';
+  if (info.kind === 'fengus' && info.manifest) {
+    name = info.manifest.name || '';
+    desc = info.manifest.description || '';
+    author = info.manifest.author || '';
+    packId = info.manifest.pack_id || '';
+  } else if (info.kind === 'legacy' && info.resources) {
+    name = info.resources.name || '';
+    desc = info.resources.description || '';
+    author = info.resources.author || '';
+    packId = info.resources.pack_id || '';
+  } else {
+    const header = (info.manifest && info.manifest.header) || {};
+    name = header.name || CONV.rawName || 'Converted Pack';
+    desc = header.description || '';
+    author = header.author || '';
+    const dataBytes = convGetFile('.data');
+    if (dataBytes) {
+      try {
+        const d = coreParseJsonLoose(convDecodeText(dataBytes));
+        if (!author && typeof d.authorName === 'string' && d.authorName.trim()) author = d.authorName.trim();
+        if (!desc && typeof d.description === 'string' && d.description.trim()) desc = d.description.trim();
+        if ((!name || name === CONV.rawName) && typeof d.addonName === 'string' && d.addonName.trim()) name = d.addonName.trim();
+      } catch (e) { }
+    }
+    if (!name && CONV.rawName) name = CONV.rawName.replace(/[_-]+/g, ' ').trim();
+    packId = slug(name || CONV.rawName || 'converted_pack');
+  }
+  if (!name) name = CONV.rawName || 'Converted Pack';
+  if (!desc) desc = 'Converted resource pack.';
+  if (!author) author = 'Unknown';
+  if (!packId || packId === 'vanilla') {
+    packId = slug(name || 'converted_pack');
+    if (packId === 'vanilla') packId = 'vanilla_pack';
+  }
+  const iconBytes = convGetFile('pack_icon.png') || null;
+  return { name, desc, author, packId, iconBytes };
+}
+
+function convRenderIcon() {
+  const prev = $('convIconPrev'); const clear = $('convIconClear');
+  if (!prev || !clear) return;
+  if (CONV.meta.iconUrl) { URL.revokeObjectURL(CONV.meta.iconUrl); CONV.meta.iconUrl = null; }
+  if (CONV.meta.iconBytes) {
+    const url = URL.createObjectURL(new Blob([CONV.meta.iconBytes], { type: 'image/png' }));
+    CONV.meta.iconUrl = url;
+    const img = document.createElement('img');
+    img.id = 'convIconPrev'; img.className = 'conv-iconprev'; img.src = url; img.alt = '';
+    prev.replaceWith(img);
+    clear.style.display = '';
+  } else {
+    const div = document.createElement('div');
+    div.id = 'convIconPrev'; div.className = 'conv-iconprev'; div.textContent = 'NONE';
+    prev.replaceWith(div);
+    clear.style.display = 'none';
+  }
+}
+
+function convFillMetaInputs() {
+  const set = (id, v) => { const el = $(id); if (el) el.value = v || ''; };
+  set('convPackName', CONV.meta.name);
+  set('convPackId', CONV.meta.packId);
+  set('convDesc', CONV.meta.desc);
+  set('convAuthor', CONV.meta.author);
+  convRenderIcon();
+}
+
+function convReadMetaInputs() {
+  CONV.meta.name = ($('convPackName') ? $('convPackName').value.trim() : '') || '';
+  CONV.meta.packId = ($('convPackId') ? $('convPackId').value.trim() : '') || '';
+  CONV.meta.desc = ($('convDesc') ? $('convDesc').value.trim() : '') || '';
+  CONV.meta.author = ($('convAuthor') ? $('convAuthor').value.trim() : '') || '';
+}
+
+function convValidateMeta() {
+  const errs = [];
+  convReadMetaInputs();
+  if (!CONV.meta.name) errs.push('Pack name is required.');
+  if (!CONV.meta.packId) errs.push('Pack ID is required.');
+  else if (CONV.meta.packId === 'vanilla') errs.push('Pack ID cannot be "vanilla" — it is reserved.');
+  if (!CONV.meta.desc) errs.push('Description is required.');
+  if (!CONV.meta.author) errs.push('Author is required.');
+  if (CONV.results.size === 0) errs.push('No supported assets were converted.');
+  return errs;
+}
+
+async function convDecodeImage(bytes, fmt) {
+  if (fmt === 'tga') return decodeTGA(bytes);
+  if (fmt === 'png') return await decodePngBytes(bytes);
+  throw new Error('Unsupported image format: ' + fmt);
+}
+
+async function convMakeResult(id, bytes, srcPath, srcExt) {
+  const asset = ASSET_BY_ID.get(id);
+  if (!asset) return { failed: true, reason: 'unsupported-id' };
+  let outBytes = bytes, outExt = 0, converted = null, warn = null;
+  if (asset.fmt === 'json') {
+    try {
+      const parsed = coreParseJsonLoose(convDecodeText(bytes));
+      if (id === 'mob.models') {
+        let keys = [];
+        if (parsed && typeof parsed === 'object') {
+          keys = Object.keys(parsed).filter(k => k.indexOf('geometry.') === 0);
+          if (!keys.length && parsed.geometry && typeof parsed.geometry === 'object') keys = Object.keys(parsed.geometry);
+        }
+        if (!keys.length) throw new Error('No geometry definitions found');
+        if (keys.length < 30) warn = `Only ${keys.length} geometry definition${keys.length === 1 ? '' : 's'} found. Full mobs.json has 38.`;
+      }
+    } catch (e) {
+      return { failed: true, reason: 'invalid-json', detail: e.message };
+    }
+    outExt = 'json';
+  } else {
+    let srcFmt = (srcExt === 'tga' || srcExt === 'png') ? srcExt : null;
+    if (!srcFmt) {
+      if (bytes.length > 3 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) srcFmt = 'png';
+      else srcFmt = 'tga';
+    }
+    if (srcFmt !== asset.fmt) {
+      try {
+        const img = await convDecodeImage(bytes, srcFmt);
+        if (asset.fmt === 'tga') outBytes = encodeTGA(img);
+        else if (asset.fmt === 'png') outBytes = await encodePngFromImageData(img);
+        else throw new Error('Unsupported target format');
+        outExt = asset.fmt;
+        converted = srcFmt + '→' + asset.fmt;
+      } catch (e) {
+        return { failed: true, reason: 'convert-failed', detail: e.message };
+      }
+    } else {
+      outExt = asset.fmt;
+    }
+  }
+  return {
+    bytes: outBytes,
+    name: `${id}.${outExt}`,
+    ext: outExt,
+    fmt: asset.fmt,
+    path: `textures/${id}.${outExt}`,
+    sourcePath: srcPath || `${id}.${outExt}`,
+    srcExt: srcExt || outExt,
+    converted,
+    warn,
+    size: outBytes.length
+  };
+}
+
+async function convConvertExplicit(info) {
+  const entries = [];
+  if (info.kind === 'fengus' && info.manifest) {
+    const t = info.manifest.textures || {};
+    for (const id of Object.keys(t)) entries.push([id, t[id]]);
+  } else if (info.resources) {
+    const res = info.resources.resources || {};
+    for (const sec of ['textures', 'models', 'metas']) {
+      const map = res[sec] || {};
+      for (const id of Object.keys(map)) entries.push([id, map[id]]);
+    }
+  }
+  const results = new Map();
+  const ignored = [];
+  let done = 0; const total = entries.length;
+  for (const [rawId, rawPath] of entries) {
+    done++;
+    const canonical = coreLookupId(rawId);
+    if (!canonical) { ignored.push({ path: String(rawPath), reason: 'unsupported-id', target: rawId }); continue; }
+    if (typeof rawPath !== 'string' || !rawPath.trim()) { ignored.push({ path: String(rawPath), reason: 'bad-path', target: canonical }); continue; }
+    if (results.has(canonical)) { ignored.push({ path: rawPath, reason: 'duplicate', target: canonical }); continue; }
+    const clean = convCleanPath(rawPath);
+    const bytes = clean ? convGetFile(clean) : null;
+    if (!bytes) { ignored.push({ path: rawPath, reason: 'missing-file', target: canonical }); continue; }
+    const asset = ASSET_BY_ID.get(canonical);
+    let srcExt = asset && asset.fmt === 'json' ? 'json' : 'png';
+    if (asset && asset.fmt !== 'json') {
+      const m = /\.([a-z0-9]+)$/i.exec(clean || '');
+      const ext = m ? m[1].toLowerCase() : '';
+      srcExt = ext === 'tga' ? 'tga' : 'png';
+    }
+    const res = await convMakeResult(canonical, bytes, clean, srcExt);
+    if (!res) { ignored.push({ path: rawPath, reason: 'unsupported-id', target: canonical }); continue; }
+    if (res.failed) { ignored.push({ path: rawPath, reason: res.reason, detail: res.detail, target: canonical }); continue; }
+    results.set(canonical, res);
+    if (done % 20 === 0) { convProgress(done, total); await new Promise(r => setTimeout(r, 0)); }
+  }
+  return { results, ignored };
+}
+
+async function convConvertBedrock(info) {
+  const allPaths = [...CONV.files.keys()];
+  const imagePaths = allPaths.filter(p => /\.(png|tga)$/i.test(p) && p.toLowerCase() !== 'pack_icon.png');
+  const classified = coreClassifyBedrockImages(imagePaths, { item: info.itemIndex, terrain: info.terrainIndex });
+  const results = new Map();
+  const ignored = [...classified.ignored];
+  const mapped = classified.mapped;
+  let done = 0; const total = mapped.length;
+  convProgress(0, Math.max(1, total), `Converting ${total} supported asset${total === 1 ? '' : 's'}…`);
+  for (const entry of mapped) {
+    const bytes = CONV.files.get(entry.srcPath);
+    if (!bytes) { ignored.push({ path: entry.srcPath, reason: 'missing-file' }); done++; continue; }
+    const res = await convMakeResult(entry.id, bytes, entry.srcPath, entry.srcExt);
+    if (!res) { ignored.push({ path: entry.srcPath, reason: 'unsupported' }); }
+    else if (res.failed) { ignored.push({ path: entry.srcPath, reason: res.reason, detail: res.detail, target: entry.id }); }
+    else results.set(entry.id, res);
+    done++;
+    if (done % 20 === 0) { convProgress(done, total); await new Promise(r => setTimeout(r, 0)); }
+  }
+
+  // mob.models (old geometry JSON, when present)
+  let mobsPath = null;
+  for (const c of ['models/mobs.json', 'textures/models/mobs.json', 'mobs.json']) {
+    const actual = CONV.pathLookup.get(c);
+    if (actual) { mobsPath = actual; break; }
+  }
+  if (mobsPath && !results.has('mob.models')) {
+    const bytes = CONV.files.get(mobsPath);
+    const res = await convMakeResult('mob.models', bytes, mobsPath, 'json');
+    if (res && !res.failed) results.set('mob.models', res);
+    else if (res && res.failed) ignored.push({ path: mobsPath, reason: res.reason, detail: res.detail, target: 'mob.models' });
+  }
+
+  // optional atlas / metadata JSON (advanced)
+  if (CONV.includeMeta) {
+    const metaFiles = [
+      ['textures/item_texture.json', 'atlas.items.meta'],
+      ['textures/terrain_texture.json', 'atlas.terrain.meta'],
+      ['blocks.json', 'block.graphics.meta']
+    ];
+    for (const [p, id] of metaFiles) {
+      const actual = CONV.pathLookup.get(p);
+      if (!actual || results.has(id)) continue;
+      const res = await convMakeResult(id, CONV.files.get(actual), actual, 'json');
+      if (res && !res.failed) results.set(id, res);
+      else if (res && res.failed) ignored.push({ path: actual, reason: res.reason, detail: res.detail, target: id });
+    }
+  }
+
+  // unsupported non-image files (fonts properties, layout/json, etc.), excluding consumed/known pack files
+  const consumedLower = new Set();
+  for (const f of results.values()) consumedLower.add(String(f.sourcePath || '').toLowerCase());
+  const knownSkips = new Set(['manifest.json', 'resources.json', '.data', 'pack_icon.png', 'textures/item_texture.json', 'textures/terrain_texture.json', 'blocks.json', 'models/mobs.json', 'textures/models/mobs.json', 'mobs.json', 'textures/font/ascii.properties', 'textures/font/ascii_sga.properties']);
+  for (const [lower, actual] of CONV.pathLookup) {
+    if (/\.(png|tga)$/i.test(actual)) continue;
+    if (consumedLower.has(lower)) continue;
+    if (knownSkips.has(lower)) continue;
+    ignored.push({ path: actual, reason: 'unsupported' });
+  }
+  return { results, ignored };
+}
+
+function convDescribePack(info) {
+  const labels = { fengus: 'Fengus resource pack', legacy: 'legacy Fengus pack (resources.json)', bedrock: 'Minecraft Bedrock resource pack' };
+  const name = CONV.meta.name || CONV.rawName || 'pack';
+  return `Detected ${labels[info.kind] || 'resource pack'}: ${name} · ${CONV.files.size} files loaded · unsupported images are ignored automatically.`;
+}
+
+async function convRunConversion(resetMeta, newPack) {
+  if (CONV.busy) return;
+  if (!CONV.files || !CONV.files.size) return;
+  convSetBusy(true);
+  convProgressShow();
+  convProgress(0, 1, 'Analyzing pack…');
+  try {
+    const info = convAnalyze();
+    if (resetMeta || newPack) {
+      CONV.meta = convDetectMeta(info);
+      if (newPack) CONV.idTouched = false;
+      convFillMetaInputs();
+    }
+    const opt = $('convMetaOption');
+    if (opt) opt.hidden = info.kind !== 'bedrock';
+    const detected = $('convDetected');
+    if (detected) detected.textContent = convDescribePack(info);
+    const metaCard = $('convMetaCard'); if (metaCard) metaCard.hidden = false;
+
+    let res;
+    if (info.kind === 'fengus' || info.kind === 'legacy') res = await convConvertExplicit(info);
+    else res = await convConvertBedrock(info);
+
+    CONV.results = res.results;
+    CONV.ignored = res.ignored;
+    const vals = [...res.results.values()];
+    CONV.stats = {
+      total: vals.length,
+      converted: vals.filter(v => v.converted).length,
+      ignored: res.ignored.length,
+      warnings: vals.filter(v => v.warn).length
+    };
+    CONV.query = ''; const search = $('convSearch'); if (search) search.value = '';
+    CONV.showCount = 150;
+    const card = $('convResultCard'); if (card) card.hidden = false;
+    convRenderResults();
+    convProgress(1, 1);
+    const ignoredCount = CONV.stats.ignored;
+    convStatus(`Converted ${CONV.stats.total} supported asset${CONV.stats.total === 1 ? '' : 's'}` +
+      (CONV.stats.converted ? ` (${CONV.stats.converted} format-converted)` : '') +
+      (ignoredCount ? ` · ignored ${ignoredCount} file${ignoredCount === 1 ? '' : 's'}` : '') +
+      (CONV.stats.warnings ? ` · ${CONV.stats.warnings} warning${CONV.stats.warnings === 1 ? '' : 's'}` : '') + '.', 'ok');
+  } catch (e) {
+    console.error(e);
+    convStatus('Conversion failed: ' + e.message, 'err');
+    toast('Conversion failed: ' + e.message, 'err');
+  } finally {
+    convProgressHide();
+    convSetBusy(false);
+  }
+}
+
+function convRenderResults() {
+  const stats = $('convStats');
+  if (stats) {
+    const pills = [];
+    pills.push(`<span class="statpill ok">${CONV.stats.total} converted</span>`);
+    if (CONV.stats.converted) pills.push(`<span class="statpill">${CONV.stats.converted} format converted</span>`);
+    if (CONV.stats.ignored) pills.push(`<span class="statpill muted">${CONV.stats.ignored} ignored</span>`);
+    if (CONV.stats.warnings) pills.push(`<span class="statpill warn">${CONV.stats.warnings} warning${CONV.stats.warnings === 1 ? '' : 's'}</span>`);
+    stats.innerHTML = pills.join('');
+  }
+  convRenderResultList();
+  const details = $('convIgnoredDetails');
+  const summary = $('convIgnoredSummary');
+  const list = $('convIgnoredList');
+  if (details && summary && list) {
+    if (!CONV.ignored.length) {
+      details.style.display = 'none';
+    } else {
+      details.style.display = '';
+      const groups = new Map();
+      for (const it of CONV.ignored) {
+        const dir = it.path.includes('/') ? it.path.slice(0, it.path.lastIndexOf('/')) : '(root)';
+        groups.set(dir, (groups.get(dir) || 0) + 1);
+      }
+      const top = [...groups.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7).map(([d, n]) => `${d} (${n})`).join(', ');
+      summary.textContent = `Ignored ${CONV.ignored.length} unsupported/duplicate file${CONV.ignored.length === 1 ? '' : 's'}${top ? ' — ' + top : ''}`;
+      const lines = CONV.ignored.slice(0, 500).map(it => {
+        const tag = it.reason === 'duplicate' ? '[duplicate] ' : it.reason === 'convert-failed' ? '[failed: ' + (it.detail || 'convert') + '] ' : it.reason === 'invalid-json' ? '[bad json] ' : it.reason === 'missing-file' ? '[missing] ' : '';
+        return tag + it.path;
+      });
+      if (CONV.ignored.length > 500) lines.push(`…and ${CONV.ignored.length - 500} more`);
+      list.textContent = lines.join('\n');
+    }
+  }
+  convUpdateFooter();
+}
+
+function convRenderResultList() {
+  const list = $('convList');
+  const info = $('convListInfo');
+  const more = $('convMore');
+  if (!list) return;
+  const q = CONV.query.trim().toLowerCase();
+  const all = [...CONV.results.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  const filtered = q ? all.filter(([id, f]) => id.toLowerCase().includes(q) || String(f.sourcePath || '').toLowerCase().includes(q)) : all;
+  const shown = filtered.slice(0, CONV.showCount);
+  if (info) {
+    info.textContent = filtered.length
+      ? `Showing ${shown.length} of ${filtered.length}` + (filtered.length !== all.length ? ` · ${all.length} converted` : '')
+      : '';
+  }
+  list.innerHTML = shown.length ? shown.map(([id, f]) => {
+    const conv = f.converted ? ` · ${f.converted.replace('→', ' → ')}` : '';
+    const warn = f.warn ? `<div class="warnline">⚠ ${escHtml(f.warn)}</div>` : '';
+    const badgeFmt = f.fmt === 'json' ? 'json' : (f.fmt === 'tga' ? 'tga' : 'png');
+    const thumbTxt = f.fmt === 'json' ? 'JSON' : f.ext.toUpperCase();
+    return `<div class="asset" data-id="${escHtml(id)}">
+      <div class="thumb">${thumbTxt}</div>
+      <div class="info">
+        <div class="id">${escHtml(id)}</div>
+        <div class="conv-src">${escHtml(f.sourcePath || '')}${conv} · ${fmtSize(f.size)}</div>
+        ${warn}
+      </div>
+      <span class="badge ${badgeFmt}">${f.fmt.toUpperCase()}</span>
+    </div>`;
+  }).join('') : '<div class="empty">No converted assets match your search.</div>';
+  if (more) {
+    const rem = filtered.length - shown.length;
+    more.style.display = rem > 0 ? 'block' : 'none';
+    more.textContent = `Show more (${rem} remaining)`;
+  }
+}
+
+function convUpdateFooterButtons() {
+  const dl = $('convDownloadBtn'), tb = $('convToBuilderBtn');
+  const has = CONV.results.size > 0 && !CONV.busy;
+  if (dl) dl.disabled = !has;
+  if (tb) tb.disabled = !has;
+}
+function convUpdateFooter() {
+  const n = CONV.results.size;
+  const count = $('convFootCount'), hint = $('convFootHint');
+  if (count) count.textContent = `${n} asset${n === 1 ? '' : 's'}`;
+  if (hint) hint.textContent = n
+    ? `${CONV.stats.converted} format-converted · ${CONV.stats.ignored} ignored`
+    : (CONV.files.size ? 'No supported assets found' : 'No pack loaded');
+  convUpdateFooterButtons();
+}
+
+function convResetForNewLoad() {
+  if (CONV.meta.iconUrl) { URL.revokeObjectURL(CONV.meta.iconUrl); CONV.meta.iconUrl = null; }
+  CONV.files = new Map();
+  CONV.pathLookup = new Map();
+  CONV.rawName = ''; CONV.rootDir = ''; CONV.kind = '';
+  CONV.results = new Map(); CONV.ignored = [];
+  CONV.stats = { total: 0, converted: 0, ignored: 0, warnings: 0 };
+  CONV.meta = { name: '', packId: '', desc: '', author: '', iconBytes: null, iconUrl: null };
+  CONV.includeMeta = false;
+  const cb = $('convIncludeMeta'); if (cb) cb.checked = false;
+  const mc = $('convMetaCard'); if (mc) mc.hidden = true;
+  const rc = $('convResultCard'); if (rc) rc.hidden = true;
+  const details = $('convIgnoredDetails'); if (details) details.style.display = 'none';
+  convRenderIcon();
+  convProgressHide();
+  convUpdateFooter();
+}
+
+async function convLoadZipFile(file) {
+  if (CONV.busy) return;
+  convResetForNewLoad();
+  convStatus(`Reading ${file.name}…`);
+  convProgressShow();
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    convProgress(0, 1, 'Extracting ZIP…');
+    const map = await coreReadZip(bytes);
+    const rawName = file.name.replace(/\.(zip|mcpack|mcaddon)$/i, '');
+    await convHandleSourceMap(map, rawName);
+  } catch (e) {
+    console.error(e);
+    convProgressHide();
+    convStatus('Could not read pack: ' + e.message, 'err');
+    toast('Could not read pack: ' + e.message, 'err');
+  }
+}
+
+async function convLoadFolderFiles(fileList) {
+  if (CONV.busy) return;
+  const files = [...fileList];
+  if (!files.length) return;
+  convResetForNewLoad();
+  convProgressShow();
+  const map = new Map();
+  let done = 0; const total = files.length; let firstName = '';
+  for (const f of files) {
+    const rel = (f.webkitRelativePath || f.name || '').replace(/\\/g, '/');
+    if (!firstName && rel.includes('/')) firstName = rel.split('/')[0];
+    const clean = convCleanPath(rel);
+    if (clean) {
+      try { map.set(clean, new Uint8Array(await f.arrayBuffer())); } catch (e) { }
+    }
+    done++;
+    if (done % 25 === 0) { convProgress(done, total, `Reading files… ${done}/${total}`); await new Promise(r => setTimeout(r, 0)); }
+  }
+  await convHandleSourceMap(map, firstName || 'Converted Pack');
+}
+
+async function convHandleSourceMap(rawMap, rawName) {
+  const map = new Map();
+  for (const [p, bytes] of rawMap) {
+    const c = convCleanPath(p);
+    if (c) map.set(c, bytes);
+  }
+  if (!map.size) { convProgressHide(); convStatus('No files found in that selection.', 'err'); return; }
+  convProgress(0, 1, 'Detecting pack…');
+  const rootInfo = convDetectRoot(map);
+  const prefix = rootInfo.dir ? rootInfo.dir + '/' : '';
+  const rel = new Map();
+  for (const [p, bytes] of map) {
+    if (prefix) {
+      if (!p.startsWith(prefix)) continue;
+      rel.set(p.slice(prefix.length), bytes);
+    } else {
+      rel.set(p, bytes);
+    }
+  }
+  if (!rel.size) { convProgressHide(); convStatus('Could not find pack files inside that selection.', 'err'); return; }
+  CONV.files = rel;
+  CONV.rawName = rawName || '';
+  CONV.rootDir = rootInfo.dir;
+  CONV.pathLookup = new Map();
+  for (const p of rel.keys()) CONV.pathLookup.set(p.toLowerCase(), p);
+  CONV.includeMeta = false;
+  const cb = $('convIncludeMeta'); if (cb) cb.checked = false;
+  await convRunConversion(true, true);
+}
+
+function convBuildManifestObject() {
+  const textures = {};
+  [...CONV.results.keys()].sort().forEach(id => { textures[id] = CONV.results.get(id).path; });
+  return {
+    pack_id: CONV.meta.packId,
+    name: CONV.meta.name,
+    description: CONV.meta.desc,
+    author: CONV.meta.author,
+    textures
+  };
+}
+
+function convDownloadZip() {
+  if (CONV.busy || !CONV.results.size) return;
+  const errs = convValidateMeta();
+  if (errs.length) { toast(errs[0], 'err'); return; }
+  const manifest = convBuildManifestObject();
+  const root = manifest.pack_id;
+  const enc = new TextEncoder();
+  const files = [{ name: `${root}/manifest.json`, data: enc.encode(JSON.stringify(manifest, null, 2)) }];
+  if (CONV.meta.iconBytes) files.push({ name: `${root}/pack_icon.png`, data: CONV.meta.iconBytes });
+  for (const id of [...CONV.results.keys()].sort()) {
+    const f = CONV.results.get(id);
+    files.push({ name: `${root}/${f.path}`, data: f.bytes });
+  }
+  downloadBlob(makeZip(files), `${root}.zip`);
+  const warnings = [...CONV.results.values()].filter(f => f.warn).length;
+  toast(warnings ? 'Converted pack downloaded (with warnings)' : 'Converted pack downloaded', 'ok');
+}
+
+function convSetBuilderIcon(iconBytes) {
+  if (state.icon && state.icon.url) URL.revokeObjectURL(state.icon.url);
+  const prev = $('iconPrev');
+  const clear = $('iconClear');
+  if (!prev) return;
+  if (iconBytes && iconBytes.length) {
+    const url = URL.createObjectURL(new Blob([iconBytes], { type: 'image/png' }));
+    state.icon = { bytes: iconBytes, url, name: 'pack_icon.png', size: iconBytes.length };
+    const img = document.createElement('img');
+    img.id = 'iconPrev'; img.src = url; img.className = 'iconprev';
+    img.style.width = '64px'; img.style.height = '64px'; img.style.objectFit = 'cover';
+    prev.replaceWith(img);
+    if (clear) clear.style.display = '';
+  } else {
+    state.icon = null;
+    const div = document.createElement('div');
+    div.id = 'iconPrev'; div.className = 'iconprev placeholder'; div.textContent = 'NONE';
+    prev.replaceWith(div);
+    if (clear) clear.style.display = 'none';
+  }
+}
+
+function convOpenInBuilder() {
+  if (CONV.busy || !CONV.results.size) return;
+  const errs = convValidateMeta();
+  if (errs.length) { toast(errs[0], 'err'); return; }
+  if ((state.files.size > 0 || state.icon) && !confirm('Replace the current Builder pack contents with this converted pack?')) return;
+  const setVal = (id, v) => { const el = $(id); if (el) el.value = v; };
+  setVal('packName', CONV.meta.name);
+  setVal('packId', CONV.meta.packId);
+  setVal('packDesc', CONV.meta.desc);
+  setVal('packAuthor', CONV.meta.author);
+  state.packIdTouched = true;
+  convSetBuilderIcon(CONV.meta.iconBytes);
+  state.files.forEach(f => { if (f.url) URL.revokeObjectURL(f.url); });
+  state.files.clear();
+  for (const [id, f] of CONV.results) {
+    const url = f.fmt === 'png' ? URL.createObjectURL(new Blob([f.bytes], { type: 'image/png' })) : null;
+    state.files.set(id, {
+      bytes: f.bytes, name: f.name, ext: f.ext, path: f.path, url,
+      warn: f.warn || null, err: null, size: f.bytes.length
+    });
+  }
+  state.query = ''; state.category = 'all'; state.showCount = 250;
+  const search = $('search'); if (search) search.value = '';
+  renderChips();
+  renderList();
+  updateStats();
+  refreshManifestPreview();
+  showPage('builder', true);
+  toast(`Opened ${CONV.results.size} converted assets in Builder`, 'ok');
+}
+
+async function convDropHandler(e) {
+  e.preventDefault();
+  const drop = $('convDrop'); if (drop) drop.classList.remove('over');
+  if (CONV.busy) return;
+  const dt = e.dataTransfer;
+  if (!dt) return;
+  const files = [...(dt.files || [])];
+  if (files.length === 1 && /\.(zip|mcpack|mcaddon)$/i.test(files[0].name)) {
+    await convLoadZipFile(files[0]);
+    return;
+  }
+  const items = [...(dt.items || [])];
+  const entries = items.map(it => (it.webkitGetAsEntry ? it.webkitGetAsEntry() : null)).filter(Boolean);
+  if (entries.length) {
+    const collected = [];
+    const walk = async (entry) => {
+      if (entry.isFile) {
+        const file = await new Promise((res, rej) => entry.file(res, rej));
+        collected.push({ file, path: entry.fullPath.replace(/^\//, '') || file.name });
+      } else if (entry.isDirectory) {
+        const reader = entry.createReader();
+        let batch;
+        do {
+          batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+          for (const child of batch) await walk(child);
+        } while (batch.length);
+      }
+    };
+    for (const en of entries) await walk(en);
+    const map = new Map();
+    for (const c of collected) { try { map.set(c.path, new Uint8Array(await c.file.arrayBuffer())); } catch (err) { } }
+    if (map.size) {
+      convResetForNewLoad();
+      await convHandleSourceMap(map, collected[0]?.path?.split('/')[0] || 'Dropped Pack');
+      return;
+    }
+  }
+  if (files.length) {
+    convResetForNewLoad();
+    const map = new Map();
+    for (const f of files) { try { map.set(f.name, new Uint8Array(await f.arrayBuffer())); } catch (err) { } }
+    await convHandleSourceMap(map, 'Dropped Pack');
+  }
+}
+
+function initConverter() {
+  const zipBtn = $('convZipBtn'), zipIn = $('convZipInput');
+  const dirBtn = $('convDirBtn'), dirIn = $('convDirInput');
+  if (!zipBtn || !zipIn || !dirBtn || !dirIn) return;
+  zipBtn.addEventListener('click', () => { if (!CONV.busy) { zipIn.value = ''; zipIn.click(); } });
+  dirBtn.addEventListener('click', () => { if (!CONV.busy) { dirIn.value = ''; dirIn.click(); } });
+  zipIn.addEventListener('change', async () => {
+    const f = zipIn.files && zipIn.files[0];
+    if (f) await convLoadZipFile(f);
+    zipIn.value = '';
+  });
+  dirIn.addEventListener('change', async () => {
+    const fl = dirIn.files;
+    if (fl && fl.length) await convLoadFolderFiles(fl);
+    dirIn.value = '';
+  });
+  const drop = $('convDrop');
+  if (drop) {
+    ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'dragend'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', convDropHandler);
+  }
+  const nameIn = $('convPackName');
+  if (nameIn) nameIn.addEventListener('input', () => {
+    CONV.meta.name = nameIn.value.trim();
+    if (!CONV.idTouched) {
+      const s = slug(nameIn.value);
+      const idf = $('convPackId');
+      if (idf) idf.value = (s === 'vanilla' || !s) ? 'my_pack' : s;
+      CONV.meta.packId = idf ? idf.value : CONV.meta.packId;
+    }
+  });
+  const idIn = $('convPackId');
+  if (idIn) idIn.addEventListener('input', () => { CONV.idTouched = true; CONV.meta.packId = idIn.value.trim(); });
+  const descIn = $('convDesc');
+  if (descIn) descIn.addEventListener('input', () => { CONV.meta.desc = descIn.value.trim(); });
+  const authorIn = $('convAuthor');
+  if (authorIn) authorIn.addEventListener('input', () => { CONV.meta.author = authorIn.value.trim(); });
+  const iconClear = $('convIconClear');
+  if (iconClear) iconClear.addEventListener('click', () => { CONV.meta.iconBytes = null; convRenderIcon(); });
+  const metaCb = $('convIncludeMeta');
+  if (metaCb) metaCb.addEventListener('change', async () => {
+    CONV.includeMeta = !!metaCb.checked;
+    if (!CONV.busy && CONV.files.size) await convRunConversion(false, false);
+  });
+  const search = $('convSearch');
+  if (search) {
+    let t;
+    search.addEventListener('input', () => {
+      clearTimeout(t);
+      t = setTimeout(() => { CONV.query = search.value; CONV.showCount = 150; convRenderResultList(); }, 120);
+    });
+  }
+  const more = $('convMore');
+  if (more) more.addEventListener('click', () => { CONV.showCount += 150; convRenderResultList(); });
+  const dl = $('convDownloadBtn'); if (dl) dl.addEventListener('click', convDownloadZip);
+  const tb = $('convToBuilderBtn'); if (tb) tb.addEventListener('click', convOpenInBuilder);
+  convUpdateFooter();
+}
+
+/* ============================================================
+   IMAGE EDITOR
+   ============================================================ */
+const ED = {
+  doc: null,
+  activeId: null,
+  layerSeq: 0,
+  tool: 'brush',
+  primary: '#ff4d9d',
+  secondary: '#ffffff',
+  alpha: 255,
+  brushSize: 1,
+  tolerance: 0,
+  mirrorX: false,
+  mirrorY: false,
+  grid: false,
+  zoom: 8,
+  minZoom: 0.1,
+  maxZoom: 64,
+  panX: 0,
+  panY: 0,
+  viewCanvas: null,
+  viewCtx: null,
+  stage: null,
+  comp: null,
+  compCtx: null,
+  checkerPattern: null,
+  undo: [],
+  redo: [],
+  undoBytes: 0,
+  opacitySliding: false,
+  pointers: new Map(),
+  gesture: null,
+  action: null,
+  movePreview: null,
+  assetId: null,
+  fileName: 'untitled',
+  needsFit: true,
+  renderPending: false,
+  spaceDown: false,
+  initialized: false
+};
+
+function edFindLayer(id) {
+  if (!ED.doc) return null;
+  return ED.doc.layers.find(l => l.id === id) || null;
+}
+function edActiveLayer() {
+  return edFindLayer(ED.activeId) || (ED.doc ? ED.doc.layers[ED.doc.layers.length - 1] : null);
+}
+function edClamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+function edHexToRgb(hex) {
+  let h = String(hex || '').replace('#', '').trim();
+  if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
+  return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+}
+function edRgbToHex(r, g, b) {
+  return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+}
+function edColorString(hex, alpha) {
+  const c = edHexToRgb(hex) || { r: 0, g: 0, b: 0 };
+  const a = alpha == null ? ED.alpha : alpha;
+  return `rgba(${c.r},${c.g},${c.b},${a / 255})`;
+}
+
+function edMakeLayerObj(name, w, h, data) {
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (data) ctx.putImageData(new ImageData(new Uint8ClampedArray(data), w, h), 0, 0);
+  return {
+    id: 'ly' + (++ED.layerSeq),
+    name: name || ('Layer ' + ED.layerSeq),
+    canvas, ctx, visible: true, opacity: 1, blend: 'source-over'
+  };
+}
+
+function edResetHistory() {
+  ED.undo = []; ED.redo = []; ED.undoBytes = 0;
+}
+function edSnapshot() {
+  if (!ED.doc) return null;
+  const w = ED.doc.w, h = ED.doc.h;
+  const layers = ED.doc.layers.map(l => ({
+    id: l.id, name: l.name, visible: l.visible, opacity: l.opacity, blend: l.blend,
+    data: l.ctx.getImageData(0, 0, w, h).data
+  }));
+  return { w, h, activeId: ED.activeId, layers };
+}
+function edSnapshotBytes(s) {
+  return s ? s.w * s.h * 4 * s.layers.length : 0;
+}
+function edRestoreSnapshot(s) {
+  if (!s) return;
+  ED.doc = {
+    w: s.w, h: s.h,
+    layers: s.layers.map(ls => {
+      const canvas = document.createElement('canvas');
+      canvas.width = s.w; canvas.height = s.h;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.putImageData(new ImageData(new Uint8ClampedArray(ls.data), s.w, s.h), 0, 0);
+      return { id: ls.id, name: ls.name, visible: ls.visible, opacity: ls.opacity, blend: ls.blend, canvas, ctx };
+    })
+  };
+  ED.activeId = s.activeId;
+  if (!edFindLayer(ED.activeId)) ED.activeId = ED.doc.layers.length ? ED.doc.layers[ED.doc.layers.length - 1].id : null;
+  ED.movePreview = null; ED.action = null;
+  edRenderLayers();
+  edSyncLayerControls();
+  edUpdateHistUI();
+  edUpdateDocInfo();
+  edScheduleRender();
+}
+function edPushUndo() {
+  const snap = edSnapshot();
+  if (!snap) return;
+  ED.undo.push(snap);
+  ED.undoBytes += edSnapshotBytes(snap);
+  ED.redo = [];
+  const MAX_STEPS = 30;
+  const MAX_BYTES = 48 * 1024 * 1024;
+  while (ED.undo.length > MAX_STEPS || (ED.undo.length > 4 && ED.undoBytes > MAX_BYTES)) {
+    const old = ED.undo.shift();
+    ED.undoBytes -= edSnapshotBytes(old);
+  }
+  edUpdateHistUI();
+}
+function edUndo() {
+  if (!ED.undo.length || !ED.doc) return;
+  const cur = edSnapshot();
+  const snap = ED.undo.pop();
+  ED.undoBytes -= edSnapshotBytes(snap);
+  ED.redo.push(cur);
+  edRestoreSnapshot(snap);
+}
+function edRedo() {
+  if (!ED.redo.length || !ED.doc) return;
+  const cur = edSnapshot();
+  const snap = ED.redo.pop();
+  ED.undo.push(cur);
+  ED.undoBytes += edSnapshotBytes(cur);
+  edRestoreSnapshot(snap);
+}
+
+function edUpdateHistUI() {
+  const u = $('edUndoBtn'), r = $('edRedoBtn');
+  if (u) u.disabled = !ED.undo.length;
+  if (r) r.disabled = !ED.redo.length;
+}
+function edUpdateDocInfo() {
+  const el = $('edDocInfo');
+  if (!el) return;
+  if (!ED.doc) { el.textContent = ''; return; }
+  const target = ED.assetId ? ` · target ${ED.assetId}` : '';
+  el.textContent = `${ED.doc.w}×${ED.doc.h} px · ${ED.doc.layers.length} layer${ED.doc.layers.length === 1 ? '' : 's'} · ${ED.fileName}${target}`;
+}
+function edUpdateToBuilderButton() {
+  const btn = $('edToBuilderBtn'); if (!btn) return;
+  if (!ED.doc) { btn.disabled = true; return; }
+  btn.disabled = false;
+  const asset = ED.assetId ? ASSET_BY_ID.get(ED.assetId) : null;
+  if (asset && asset.fmt !== 'json') {
+    btn.textContent = `Apply to Builder (${ED.assetId})`;
+  } else {
+    btn.textContent = 'Add to Builder…';
+  }
+}
+
+function edNewDocRaw(w, h, name, data) {
+  ED.layerSeq = 0;
+  const layer = edMakeLayerObj('Layer 1', w, h, data || null);
+  ED.doc = { w, h, layers: [layer] };
+  ED.activeId = layer.id;
+  edResetHistory();
+  ED.movePreview = null; ED.action = null; ED.gesture = null; ED.pointers.clear();
+  ED.assetId = null;
+  ED.fileName = name || 'untitled';
+  ED.needsFit = true;
+  edRenderLayers();
+  edSyncLayerControls();
+  edUpdateHistUI();
+  edUpdateDocInfo();
+  edUpdateToBuilderButton();
+  if (ED.stage && ED.stage.clientWidth) { ED.needsFit = false; edFit(); }
+}
+function edLoadImageAsDoc(img, name) {
+  ED.layerSeq = 0;
+  const layer = edMakeLayerObj('Layer 1', img.width, img.height, img.data);
+  ED.doc = { w: img.width, h: img.height, layers: [layer] };
+  ED.activeId = layer.id;
+  edResetHistory();
+  ED.movePreview = null; ED.action = null; ED.gesture = null; ED.pointers.clear();
+  ED.fileName = name || 'untitled';
+  ED.needsFit = true;
+  edRenderLayers();
+  edSyncLayerControls();
+  edUpdateHistUI();
+  edUpdateDocInfo();
+  edUpdateToBuilderButton();
+  if (ED.stage && ED.stage.clientWidth) { ED.needsFit = false; edFit(); }
+}
+
+function edEnsureComp() {
+  if (!ED.comp) { ED.comp = document.createElement('canvas'); ED.compCtx = ED.comp.getContext('2d'); }
+  const c = ED.comp, ctx = ED.compCtx;
+  if (c.width !== ED.doc.w || c.height !== ED.doc.h) { c.width = ED.doc.w; c.height = ED.doc.h; }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.clearRect(0, 0, c.width, c.height);
+  for (const l of ED.doc.layers) {
+    if (!l.visible || l.opacity <= 0) continue;
+    ctx.globalAlpha = l.opacity;
+    ctx.globalCompositeOperation = l.blend || 'source-over';
+    let dx = 0, dy = 0;
+    if (ED.movePreview && ED.movePreview.id === l.id) { dx = ED.movePreview.dx; dy = ED.movePreview.dy; }
+    ctx.drawImage(l.canvas, dx, dy);
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  return c;
+}
+
+function edFit() {
+  if (!ED.doc || !ED.stage) return;
+  const sw = ED.stage.clientWidth, sh = ED.stage.clientHeight;
+  if (!sw || !sh) { ED.needsFit = true; return; }
+  const pad = 24;
+  let z = Math.min((sw - pad * 2) / ED.doc.w, (sh - pad * 2) / ED.doc.h);
+  if (!isFinite(z) || z <= 0) z = 1;
+  if (z >= 1) z = Math.floor(z);
+  ED.zoom = edClamp(z, 0.05, 64);
+  ED.minZoom = Math.min(0.1, ED.zoom / 4);
+  ED.panX = (sw - ED.doc.w * ED.zoom) / 2;
+  ED.panY = (sh - ED.doc.h * ED.zoom) / 2;
+  edUpdateZoomLabel();
+  edRender();
+}
+function edZoomAt(factor, cx, cy) {
+  if (!ED.doc) return;
+  const old = ED.zoom;
+  const nz = edClamp(old * factor, ED.minZoom, ED.maxZoom);
+  if (Math.abs(nz - old) < 1e-6) return;
+  const ix = (cx - ED.panX) / old, iy = (cy - ED.panY) / old;
+  ED.zoom = nz;
+  ED.panX = cx - ix * nz;
+  ED.panY = cy - iy * nz;
+  edUpdateZoomLabel();
+  edRender();
+}
+function edUpdateZoomLabel() {
+  const el = $('edZoomLabel');
+  if (el) el.textContent = Math.round(ED.zoom * 100) + '%';
+}
+function edScheduleRender() {
+  if (ED.renderPending) return;
+  ED.renderPending = true;
+  requestAnimationFrame(() => { ED.renderPending = false; edRender(); });
+}
+
+function edRender() {
+  if (!ED.doc || !ED.stage || !ED.viewCanvas) return;
+  const stage = ED.stage, view = ED.viewCanvas;
+  const cw = stage.clientWidth, ch = stage.clientHeight;
+  if (!cw || !ch) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const vw = Math.max(1, Math.round(cw * dpr)), vh = Math.max(1, Math.round(ch * dpr));
+  if (view.width !== vw || view.height !== vh) { view.width = vw; view.height = vh; }
+  const ctx = view.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, vw, vh);
+  ctx.fillStyle = '#0b0d11';
+  ctx.fillRect(0, 0, vw, vh);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const ox = ED.panX, oy = ED.panY, sc = ED.zoom;
+  const dw = ED.doc.w, dh = ED.doc.h;
+  const rect = { x: ox, y: oy, w: dw * sc, h: dh * sc };
+
+  if (!ED.checkerPattern) {
+    const p = document.createElement('canvas'); p.width = 16; p.height = 16;
+    const pc = p.getContext('2d');
+    pc.fillStyle = '#252a34'; pc.fillRect(0, 0, 16, 16);
+    pc.fillStyle = '#303643'; pc.fillRect(0, 0, 8, 8); pc.fillRect(8, 8, 8, 8);
+    ED.checkerPattern = ctx.createPattern(p, 'repeat');
+  }
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(rect.x, rect.y, rect.w, rect.h);
+  ctx.clip();
+  ctx.fillStyle = ED.checkerPattern;
+  ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+  const comp = edEnsureComp();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(comp, 0, 0, dw, dh, rect.x, rect.y, rect.w, rect.h);
+  if (ED.grid && sc >= 4) {
+    ctx.strokeStyle = 'rgba(255,255,255,.16)';
+    ctx.lineWidth = 1 / dpr;
+    ctx.beginPath();
+    const x0 = Math.max(0, Math.floor(-ox / sc)), x1 = Math.min(dw, Math.ceil((cw - ox) / sc));
+    const y0 = Math.max(0, Math.floor(-oy / sc)), y1 = Math.min(dh, Math.ceil((ch - oy) / sc));
+    for (let x = x0; x <= x1; x++) {
+      const px = Math.round((ox + x * sc) * dpr) / dpr;
+      ctx.moveTo(px, oy + y0 * sc); ctx.lineTo(px, oy + y1 * sc);
+    }
+    for (let y = y0; y <= y1; y++) {
+      const py = Math.round((oy + y * sc) * dpr) / dpr;
+      ctx.moveTo(ox + x0 * sc, py); ctx.lineTo(ox + x1 * sc, py);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.strokeStyle = '#4a5262';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(Math.round(ox) + 0.5, Math.round(oy) + 0.5, Math.round(rect.w), Math.round(rect.h));
+}
+
+function edRefreshLayerThumb(layerId) {
+  const layer = edFindLayer(layerId);
+  if (!layer) return;
+  const row = document.querySelector(`.ed-layer[data-id="${CSS.escape(layerId)}"] canvas`);
+  if (!row) return;
+  const c = row; const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.imageSmoothingEnabled = false;
+  const s = Math.min(c.width / ED.doc.w, c.height / ED.doc.h);
+  const dw = ED.doc.w * s, dh = ED.doc.h * s;
+  ctx.drawImage(layer.canvas, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+}
+
+function edRenderLayers() {
+  const box = $('edLayers');
+  if (!box || !ED.doc) return;
+  box.innerHTML = '';
+  for (let i = ED.doc.layers.length - 1; i >= 0; i--) {
+    const l = ED.doc.layers[i];
+    const row = document.createElement('div');
+    row.className = 'ed-layer' + (l.id === ED.activeId ? ' active' : '');
+    row.dataset.id = l.id;
+
+    const eye = document.createElement('button');
+    eye.type = 'button'; eye.className = 'ed-eye'; eye.textContent = l.visible ? '👁' : '—';
+    eye.title = 'Toggle visibility';
+    eye.addEventListener('click', ev => {
+      ev.stopPropagation();
+      edPushUndo();
+      l.visible = !l.visible;
+      edRenderLayers();
+      edRender();
+    });
+
+    const thumbWrap = document.createElement('div');
+    thumbWrap.className = 'ed-layerthumb';
+    const tc = document.createElement('canvas'); tc.width = 36; tc.height = 36;
+    thumbWrap.appendChild(tc);
+    const tctx = tc.getContext('2d');
+    tctx.imageSmoothingEnabled = false;
+    const s = Math.min(36 / ED.doc.w, 36 / ED.doc.h);
+    const dw = ED.doc.w * s, dh = ED.doc.h * s;
+    tctx.drawImage(l.canvas, (36 - dw) / 2, (36 - dh) / 2, dw, dh);
+
+    const nameIn = document.createElement('input');
+    nameIn.type = 'text'; nameIn.className = 'ed-layername'; nameIn.value = l.name; nameIn.maxLength = 32;
+    nameIn.addEventListener('click', ev => ev.stopPropagation());
+    nameIn.addEventListener('change', () => {
+      const oldName = l.name;
+      const newName = nameIn.value.trim() || oldName;
+      if (newName === oldName) { nameIn.value = oldName; return; }
+      l.name = oldName;
+      edPushUndo();
+      l.name = newName;
+      edRenderLayers();
+    });
+
+    row.append(eye, thumbWrap, nameIn);
+    row.addEventListener('click', () => {
+      if (ED.activeId !== l.id) {
+        ED.activeId = l.id;
+        ED.movePreview = null;
+        edRenderLayers();
+        edSyncLayerControls();
+        edRender();
+      }
+    });
+    box.appendChild(row);
+  }
+  edSyncLayerControls();
+}
+
+function edSyncLayerControls() {
+  const l = edActiveLayer();
+  const opacity = $('edLayerOpacity'), opacityVal = $('edLayerOpacityVal'), blend = $('edLayerBlend');
+  if (!l) return;
+  if (opacity) opacity.value = String(Math.round(l.opacity * 100));
+  if (opacityVal) opacityVal.textContent = Math.round(l.opacity * 100) + '%';
+  if (blend) blend.value = l.blend || 'source-over';
+}
+
+/* ---- tools & drawing ---- */
+const ED_TOOL_HINTS = {
+  brush: 'Draw pixels on the active layer',
+  eraser: 'Clear pixels from the active layer',
+  fill: 'Flood fill connected pixels',
+  picker: 'Pick color from composite',
+  line: 'Drag to draw a line',
+  rect: 'Drag to draw a rectangle outline',
+  rectfill: 'Drag to draw a filled rectangle',
+  ellipse: 'Drag to draw an ellipse outline',
+  ellipsefill: 'Drag to draw a filled ellipse',
+  move: 'Drag to shift the active layer',
+  pan: 'Drag to pan the canvas (or pinch anywhere)'
+};
+function edSetTool(tool) {
+  ED.tool = tool;
+  document.querySelectorAll('#edTools .edtool').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+  const hint = $('edToolHint'); if (hint) hint.textContent = ED_TOOL_HINTS[tool] || '';
+  if (ED.viewCanvas) {
+    ED.viewCanvas.style.cursor = tool === 'pan' ? 'grab' : (tool === 'move' ? 'move' : (tool === 'picker' ? 'copy' : 'crosshair'));
+  }
+}
+function edSetPrimary(hex, updateInput) {
+  const c = edHexToRgb(hex); if (!c) return;
+  ED.primary = edRgbToHex(c.r, c.g, c.b);
+  const input = $('edPrimaryColor'); if (input) input.value = ED.primary;
+  const hexIn = $('edHex'); if (hexIn) hexIn.value = ED.primary;
+}
+function edSetSecondary(hex) {
+  const c = edHexToRgb(hex); if (!c) return;
+  ED.secondary = edRgbToHex(c.r, c.g, c.b);
+  const input = $('edSecondaryColor'); if (input) input.value = ED.secondary;
+}
+
+function edPixelOp(layer, x, y, color, erase, size) {
+  const w = ED.doc.w, h = ED.doc.h;
+  const sz = Math.max(1, size | 0);
+  const off = Math.floor((sz - 1) / 2);
+  const drawRect = (x0, y0) => {
+    if (x0 + sz <= 0 || y0 + sz <= 0 || x0 >= w || y0 >= h) return;
+    if (erase) layer.ctx.clearRect(x0, y0, sz, sz);
+    else { layer.ctx.fillStyle = color; layer.ctx.fillRect(x0, y0, sz, sz); }
+  };
+  const tx = x - off, ty = y - off;
+  drawRect(tx, ty);
+  if (ED.mirrorX) drawRect(w - (tx + sz), ty);
+  if (ED.mirrorY) drawRect(tx, h - (ty + sz));
+  if (ED.mirrorX && ED.mirrorY) drawRect(w - (tx + sz), h - (ty + sz));
+}
+
+function edFillPixelRect(layer, x, y, w, h, color, erase) {
+  if (w <= 0 || h <= 0) return;
+  const W = ED.doc.w, H = ED.doc.h;
+  const draw = (rx, ry, rw, rh) => {
+    if (rw <= 0 || rh <= 0) return;
+    if (rx + rw <= 0 || ry + rh <= 0 || rx >= W || ry >= H) return;
+    if (erase) layer.ctx.clearRect(rx, ry, rw, rh);
+    else { layer.ctx.fillStyle = color; layer.ctx.fillRect(rx, ry, rw, rh); }
+  };
+  draw(x, y, w, h);
+  if (ED.mirrorX) draw(W - x - w, y, w, h);
+  if (ED.mirrorY) draw(x, H - y - h, w, h);
+  if (ED.mirrorX && ED.mirrorY) draw(W - x - w, H - y - h, w, h);
+}
+
+function edLinePoints(x0, y0, x1, y1, cb) {
+  let dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+  let dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  let guard = 0;
+  while (guard++ < 20000) {
+    cb(x0, y0);
+    if (x0 === x1 && y0 === y1) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+}
+function edDrawLineShape(layer, x0, y0, x1, y1, size, color, erase) {
+  edLinePoints(x0, y0, x1, y1, (x, y) => edPixelOp(layer, x, y, color, erase, size));
+}
+function edDrawRectShape(layer, xa, ya, xb, yb, filled, size, color, erase) {
+  const left = Math.min(xa, xb), right = Math.max(xa, xb);
+  const top = Math.min(ya, yb), bottom = Math.max(ya, yb);
+  if (filled) {
+    edFillPixelRect(layer, left, top, right - left + 1, bottom - top + 1, color, erase);
+    return;
+  }
+  edDrawLineShape(layer, left, top, right, top, size, color, erase);
+  edDrawLineShape(layer, left, bottom, right, bottom, size, color, erase);
+  edDrawLineShape(layer, left, top, left, bottom, size, color, erase);
+  edDrawLineShape(layer, right, top, right, bottom, size, color, erase);
+}
+function edDrawEllipseShape(layer, xa, ya, xb, yb, filled, size, color, erase) {
+  const left = Math.min(xa, xb), right = Math.max(xa, xb);
+  const top = Math.min(ya, yb), bottom = Math.max(ya, yb);
+  const w = right - left + 1, h = bottom - top + 1;
+  if (w <= 1 || h <= 1) {
+    edDrawRectShape(layer, xa, ya, xb, yb, filled, size, color, erase);
+    return;
+  }
+  const cx = left + w / 2, cy = top + h / 2, rx = w / 2, ry = h / 2;
+  if (filled) {
+    for (let y = top; y <= bottom; y++) {
+      const dy = (y + 0.5 - cy) / ry;
+      const dy2 = dy * dy;
+      if (dy2 > 1) continue;
+      const dx = rx * Math.sqrt(Math.max(0, 1 - dy2));
+      let x0 = Math.ceil(cx - dx - 0.5), x1 = Math.floor(cx + dx - 0.5);
+      x0 = Math.max(left, x0); x1 = Math.min(right, x1);
+      if (x0 <= x1) edFillPixelRect(layer, x0, y, x1 - x0 + 1, 1, color, erase);
+    }
+  } else {
+    const inside = (x, y) => {
+      if (x < left || x > right || y < top || y > bottom) return false;
+      const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry;
+      return dx * dx + dy * dy <= 1;
+    };
+    for (let y = top; y <= bottom; y++) {
+      for (let x = left; x <= right; x++) {
+        if (!inside(x, y)) continue;
+        if (!inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1)) {
+          edPixelOp(layer, x, y, color, erase, size);
+        }
+      }
+    }
+  }
+}
+
+function edFloodFill(layer, sx, sy, hex, alpha, tolerance) {
+  const w = ED.doc.w, h = ED.doc.h;
+  if (sx < 0 || sy < 0 || sx >= w || sy >= h) return false;
+  const img = layer.ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  const start = (sy * w + sx) * 4;
+  const sr = d[start], sg = d[start + 1], sb = d[start + 2], sa = d[start + 3];
+  const col = edHexToRgb(hex) || { r: 0, g: 0, b: 0 };
+  const fr = col.r, fg = col.g, fb = col.b, fa = alpha;
+  if (Math.abs(sr - fr) <= tolerance && Math.abs(sg - fg) <= tolerance && Math.abs(sb - fb) <= tolerance && Math.abs(sa - fa) <= tolerance) return false;
+  const match = (i) => {
+    const p = i * 4;
+    return Math.abs(d[p] - sr) <= tolerance && Math.abs(d[p + 1] - sg) <= tolerance &&
+      Math.abs(d[p + 2] - sb) <= tolerance && Math.abs(d[p + 3] - sa) <= tolerance;
+  };
+  const visited = new Uint8Array(w * h);
+  const stack = [sy * w + sx];
+  while (stack.length) {
+    const idx = stack.pop();
+    if (visited[idx]) continue;
+    visited[idx] = 1;
+    if (!match(idx)) continue;
+    const p = idx * 4;
+    d[p] = fr; d[p + 1] = fg; d[p + 2] = fb; d[p + 3] = fa;
+    const x = idx % w, y = (idx - x) / w;
+    if (x > 0) stack.push(idx - 1);
+    if (x < w - 1) stack.push(idx + 1);
+    if (y > 0) stack.push(idx - w);
+    if (y < h - 1) stack.push(idx + w);
+  }
+  layer.ctx.putImageData(img, 0, 0);
+  return true;
+}
+
+function edPickColorAt(ix, iy, secondary) {
+  if (!ED.doc || ix < 0 || iy < 0 || ix >= ED.doc.w || iy >= ED.doc.h) return;
+  const comp = edEnsureComp();
+  const d = comp.getContext('2d').getImageData(ix, iy, 1, 1).data;
+  const hex = edRgbToHex(d[0], d[1], d[2]);
+  if (secondary) edSetSecondary(hex); else edSetPrimary(hex, true);
+}
+
+function edPointFromEvent(e) {
+  const rect = ED.viewCanvas.getBoundingClientRect();
+  const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+  return { cx, cy, ix: Math.floor((cx - ED.panX) / ED.zoom), iy: Math.floor((cy - ED.panY) / ED.zoom) };
+}
+
+function edCancelAction() {
+  const a = ED.action;
+  if (!a) return;
+  const layer = edFindLayer(a.layerId);
+  if (layer && a.before) layer.ctx.putImageData(a.before, 0, 0);
+  if (a.undoPushed && ED.undo.length) {
+    const s = ED.undo.pop();
+    ED.undoBytes -= edSnapshotBytes(s);
+  }
+  ED.movePreview = null;
+  ED.action = null;
+  edUpdateHistUI();
+  edScheduleRender();
+}
+
+function edStartPinchGesture() {
+  const pts = [...ED.pointers.values()];
+  if (pts.length < 2) return;
+  const a = pts[0], b = pts[1];
+  const midX = (a.cx + b.cx) / 2, midY = (a.cy + b.cy) / 2;
+  const dist = Math.max(1, Math.hypot(a.cx - b.cx, a.cy - b.cy));
+  ED.gesture = {
+    kind: 'pinch',
+    startDist: dist,
+    startZoom: ED.zoom,
+    startMidX: midX, startMidY: midY,
+    imgX: (midX - ED.panX) / ED.zoom,
+    imgY: (midY - ED.panY) / ED.zoom
+  };
+}
+
+function edPointerDown(e) {
+  if (!ED.doc) return;
+  e.preventDefault();
+  const pt = edPointFromEvent(e);
+  ED.pointers.set(e.pointerId, { cx: pt.cx, cy: pt.cy });
+  try { ED.viewCanvas.setPointerCapture(e.pointerId); } catch (err) { }
+
+  if (ED.pointers.size === 2) {
+    edCancelAction();
+    ED.gesture = null;
+    edStartPinchGesture();
+    return;
+  }
+  if (ED.pointers.size > 2) return;
+
+  const panning = ED.tool === 'pan' || e.button === 1 || ED.spaceDown;
+  if (panning) {
+    ED.gesture = { kind: 'pan', pointerId: e.pointerId, startCx: pt.cx, startCy: pt.cy, startPanX: ED.panX, startPanY: ED.panY };
+    return;
+  }
+  ED.gesture = null;
+  const colorHex = e.button === 2 ? ED.secondary : ED.primary;
+  const colorStr = edColorString(colorHex, ED.alpha);
+  const layer = edActiveLayer();
+  if (!layer) return;
+  const tool = ED.tool;
+
+  if (tool === 'brush' || tool === 'eraser') {
+    edPushUndo();
+    const before = layer.ctx.getImageData(0, 0, ED.doc.w, ED.doc.h);
+    const erase = tool === 'eraser';
+    ED.action = {
+      kind: 'stroke', pointerId: e.pointerId, layerId: layer.id, erase,
+      color: colorStr, size: ED.brushSize, lastX: pt.ix, lastY: pt.iy,
+      before, undoPushed: true
+    };
+    edPixelOp(layer, pt.ix, pt.iy, colorStr, erase, ED.brushSize);
+    edScheduleRender();
+  } else if (tool === 'line' || tool === 'rect' || tool === 'rectfill' || tool === 'ellipse' || tool === 'ellipsefill') {
+    edPushUndo();
+    const before = layer.ctx.getImageData(0, 0, ED.doc.w, ED.doc.h);
+    ED.action = {
+      kind: 'shape', tool, pointerId: e.pointerId, layerId: layer.id,
+      startX: pt.ix, startY: pt.iy, curX: pt.ix, curY: pt.iy,
+      color: colorStr, size: ED.brushSize, before, undoPushed: true
+    };
+    edDrawActionPreview();
+    edScheduleRender();
+  } else if (tool === 'fill') {
+    if (pt.ix < 0 || pt.iy < 0 || pt.ix >= ED.doc.w || pt.iy >= ED.doc.h) return;
+    edPushUndo();
+    const changed = edFloodFill(layer, pt.ix, pt.iy, colorHex, ED.alpha, ED.tolerance);
+    if (changed) {
+      edRefreshLayerThumb(layer.id);
+      edScheduleRender();
+    } else if (ED.undo.length) {
+      const s = ED.undo.pop();
+      ED.undoBytes -= edSnapshotBytes(s);
+      edUpdateHistUI();
+    }
+  } else if (tool === 'picker') {
+    edPickColorAt(pt.ix, pt.iy, e.button === 2);
+  } else if (tool === 'move') {
+    edPushUndo();
+    const before = layer.ctx.getImageData(0, 0, ED.doc.w, ED.doc.h);
+    ED.action = {
+      kind: 'move', pointerId: e.pointerId, layerId: layer.id,
+      startX: pt.ix, startY: pt.iy, dx: 0, dy: 0, before, undoPushed: true
+    };
+    ED.movePreview = { id: layer.id, dx: 0, dy: 0 };
+    edScheduleRender();
+  }
+}
+
+function edDrawActionPreview() {
+  const a = ED.action;
+  if (!a || a.kind !== 'shape') return;
+  const layer = edFindLayer(a.layerId);
+  if (!layer) return;
+  layer.ctx.putImageData(a.before, 0, 0);
+  if (a.tool === 'line') edDrawLineShape(layer, a.startX, a.startY, a.curX, a.curY, a.size, a.color, false);
+  else if (a.tool === 'rect' || a.tool === 'rectfill') edDrawRectShape(layer, a.startX, a.startY, a.curX, a.curY, a.tool === 'rectfill', a.size, a.color, false);
+  else if (a.tool === 'ellipse' || a.tool === 'ellipsefill') edDrawEllipseShape(layer, a.startX, a.startY, a.curX, a.curY, a.tool === 'ellipsefill', a.size, a.color, false);
+}
+
+function edPointerMove(e) {
+  const id = e.pointerId;
+  const stored = ED.pointers.get(id);
+  if (!stored) return;
+  const pt = edPointFromEvent(e);
+  stored.cx = pt.cx; stored.cy = pt.cy;
+
+  if (ED.gesture && ED.gesture.kind === 'pinch') {
+    if (ED.pointers.size < 2) return;
+    const pts = [...ED.pointers.values()];
+    const a = pts[0], b = pts[1];
+    const midX = (a.cx + b.cx) / 2, midY = (a.cy + b.cy) / 2;
+    const dist = Math.max(1, Math.hypot(a.cx - b.cx, a.cy - b.cy));
+    const g = ED.gesture;
+    ED.zoom = edClamp(g.startZoom * dist / g.startDist, ED.minZoom, ED.maxZoom);
+    ED.panX = midX - g.imgX * ED.zoom;
+    ED.panY = midY - g.imgY * ED.zoom;
+    edUpdateZoomLabel();
+    edScheduleRender();
+    return;
+  }
+  if (ED.gesture && ED.gesture.kind === 'pan' && ED.gesture.pointerId === id) {
+    const g = ED.gesture;
+    ED.panX = g.startPanX + (pt.cx - g.startCx);
+    ED.panY = g.startPanY + (pt.cy - g.startCy);
+    edScheduleRender();
+    return;
+  }
+  const a = ED.action;
+  if (!a || a.pointerId !== id) return;
+  if (a.kind === 'stroke') {
+    const layer = edFindLayer(a.layerId);
+    if (!layer) return;
+    edLinePoints(a.lastX, a.lastY, pt.ix, pt.iy, (x, y) => edPixelOp(layer, x, y, a.color, a.erase, a.size));
+    a.lastX = pt.ix; a.lastY = pt.iy;
+    edScheduleRender();
+  } else if (a.kind === 'shape') {
+    a.curX = pt.ix; a.curY = pt.iy;
+    edDrawActionPreview();
+    edScheduleRender();
+  } else if (a.kind === 'move') {
+    a.dx = pt.ix - a.startX; a.dy = pt.iy - a.startY;
+    ED.movePreview = { id: a.layerId, dx: a.dx, dy: a.dy };
+    edScheduleRender();
+  }
+}
+
+function edPointerUp(e) {
+  const id = e.pointerId;
+  const existed = ED.pointers.delete(id);
+  if (!existed) return;
+  if (ED.gesture && ED.gesture.kind === 'pinch') {
+    if (ED.pointers.size < 2) ED.gesture = null;
+    return;
+  }
+  if (ED.gesture && ED.gesture.kind === 'pan') {
+    if (ED.gesture.pointerId === id) ED.gesture = null;
+    return;
+  }
+  const a = ED.action;
+  if (!a || a.pointerId !== id) return;
+  if (a.kind === 'move') {
+    const layer = edFindLayer(a.layerId);
+    if (layer && ED.doc) {
+      const tmp = document.createElement('canvas');
+      tmp.width = ED.doc.w; tmp.height = ED.doc.h;
+      const tctx = tmp.getContext('2d');
+      tctx.drawImage(layer.canvas, a.dx, a.dy);
+      layer.ctx.clearRect(0, 0, ED.doc.w, ED.doc.h);
+      layer.ctx.drawImage(tmp, 0, 0);
+    }
+    ED.movePreview = null;
+  }
+  ED.action = null;
+  ED.movePreview = null;
+  if (a.layerId) edRefreshLayerThumb(a.layerId);
+  edUpdateHistUI();
+  edScheduleRender();
+}
+function edPointerCancel(e) {
+  const id = e.pointerId;
+  if (!ED.pointers.has(id)) return;
+  ED.pointers.delete(id);
+  if (ED.gesture && (ED.gesture.kind === 'pinch' ? ED.pointers.size < 2 : ED.gesture.pointerId === id)) ED.gesture = null;
+  if (ED.action && ED.action.pointerId === id) {
+    edCancelAction();
+  }
+}
+
+/* ---- editor layer & image operations ---- */
+function edAddLayer() {
+  if (!ED.doc) return;
+  edPushUndo();
+  const l = edMakeLayerObj('Layer ' + (ED.layerSeq + 1), ED.doc.w, ED.doc.h, null);
+  const idx = ED.doc.layers.findIndex(x => x.id === ED.activeId);
+  ED.doc.layers.splice(idx + 1, 0, l);
+  ED.activeId = l.id;
+  edRenderLayers(); edUpdateDocInfo(); edScheduleRender();
+}
+function edDuplicateLayer() {
+  if (!ED.doc) return;
+  const src = edActiveLayer(); if (!src) return;
+  edPushUndo();
+  const copy = edMakeLayerObj(src.name + ' copy', ED.doc.w, ED.doc.h, null);
+  copy.visible = src.visible; copy.opacity = src.opacity; copy.blend = src.blend;
+  copy.ctx.drawImage(src.canvas, 0, 0);
+  const idx = ED.doc.layers.findIndex(x => x.id === src.id);
+  ED.doc.layers.splice(idx + 1, 0, copy);
+  ED.activeId = copy.id;
+  edRenderLayers(); edUpdateDocInfo(); edScheduleRender();
+}
+function edDeleteLayer() {
+  if (!ED.doc) return;
+  if (ED.doc.layers.length <= 1) { toast('At least one layer is required', 'err'); return; }
+  const idx = ED.doc.layers.findIndex(x => x.id === ED.activeId);
+  if (idx < 0) return;
+  edPushUndo();
+  ED.doc.layers.splice(idx, 1);
+  const next = ED.doc.layers[Math.min(idx, ED.doc.layers.length - 1)];
+  ED.activeId = next ? next.id : null;
+  ED.movePreview = null;
+  edRenderLayers(); edUpdateDocInfo(); edScheduleRender();
+}
+function edMoveLayer(delta) {
+  if (!ED.doc) return;
+  const idx = ED.doc.layers.findIndex(x => x.id === ED.activeId);
+  const target = idx + delta;
+  if (idx < 0 || target < 0 || target >= ED.doc.layers.length) return;
+  edPushUndo();
+  const tmp = ED.doc.layers[idx];
+  ED.doc.layers[idx] = ED.doc.layers[target];
+  ED.doc.layers[target] = tmp;
+  edRenderLayers(); edScheduleRender();
+}
+function edMergeDown() {
+  if (!ED.doc) return;
+  const idx = ED.doc.layers.findIndex(x => x.id === ED.activeId);
+  if (idx <= 0) { toast('No layer below to merge into', 'err'); return; }
+  edPushUndo();
+  const top = ED.doc.layers[idx], below = ED.doc.layers[idx - 1];
+  below.ctx.save();
+  below.ctx.globalAlpha = top.opacity;
+  below.ctx.globalCompositeOperation = top.blend || 'source-over';
+  below.ctx.drawImage(top.canvas, 0, 0);
+  below.ctx.restore();
+  ED.doc.layers.splice(idx, 1);
+  ED.activeId = below.id;
+  edRenderLayers(); edUpdateDocInfo(); edScheduleRender();
+}
+function edClearLayer() {
+  if (!ED.doc) return;
+  const l = edActiveLayer(); if (!l) return;
+  edPushUndo();
+  l.ctx.clearRect(0, 0, ED.doc.w, ED.doc.h);
+  edRefreshLayerThumb(l.id);
+  edScheduleRender();
+}
+function edFlipLayer(horizontal) {
+  if (!ED.doc) return;
+  const l = edActiveLayer(); if (!l) return;
+  edPushUndo();
+  const tmp = document.createElement('canvas'); tmp.width = ED.doc.w; tmp.height = ED.doc.h;
+  const tctx = tmp.getContext('2d');
+  tctx.imageSmoothingEnabled = false;
+  tctx.translate(horizontal ? ED.doc.w : 0, horizontal ? 0 : ED.doc.h);
+  tctx.scale(horizontal ? -1 : 1, horizontal ? 1 : -1);
+  tctx.drawImage(l.canvas, 0, 0);
+  l.ctx.clearRect(0, 0, ED.doc.w, ED.doc.h);
+  l.ctx.drawImage(tmp, 0, 0);
+  edRefreshLayerThumb(l.id);
+  edScheduleRender();
+}
+function edFlipDoc(horizontal) {
+  if (!ED.doc) return;
+  edPushUndo();
+  for (const l of ED.doc.layers) {
+    const tmp = document.createElement('canvas'); tmp.width = ED.doc.w; tmp.height = ED.doc.h;
+    const tctx = tmp.getContext('2d');
+    tctx.translate(horizontal ? ED.doc.w : 0, horizontal ? 0 : ED.doc.h);
+    tctx.scale(horizontal ? -1 : 1, horizontal ? 1 : -1);
+    tctx.drawImage(l.canvas, 0, 0);
+    l.ctx.clearRect(0, 0, ED.doc.w, ED.doc.h);
+    l.ctx.drawImage(tmp, 0, 0);
+  }
+  edRenderLayers(); edScheduleRender();
+}
+function edRotateDoc() {
+  if (!ED.doc) return;
+  edPushUndo();
+  const nw = ED.doc.h, nh = ED.doc.w;
+  for (const l of ED.doc.layers) {
+    const tmp = document.createElement('canvas'); tmp.width = nw; tmp.height = nh;
+    const tctx = tmp.getContext('2d');
+    tctx.imageSmoothingEnabled = false;
+    tctx.translate(nw, 0);
+    tctx.rotate(Math.PI / 2);
+    tctx.drawImage(l.canvas, 0, 0);
+    l.canvas.width = nw; l.canvas.height = nh;
+    l.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    l.ctx.clearRect(0, 0, nw, nh);
+    l.ctx.drawImage(tmp, 0, 0);
+  }
+  ED.doc.w = nw; ED.doc.h = nh;
+  ED.movePreview = null;
+  ED.needsFit = true;
+  if (ED.stage && ED.stage.clientWidth) { ED.needsFit = false; edFit(); }
+  edRenderLayers(); edSyncLayerControls(); edUpdateDocInfo(); edUpdateHistUI();
+}
+function edResizeDoc(nw, nh, smooth) {
+  if (!ED.doc) return;
+  edPushUndo();
+  for (const l of ED.doc.layers) {
+    const tmp = document.createElement('canvas'); tmp.width = nw; tmp.height = nh;
+    const tctx = tmp.getContext('2d');
+    tctx.imageSmoothingEnabled = !!smooth;
+    tctx.drawImage(l.canvas, 0, 0, ED.doc.w, ED.doc.h, 0, 0, nw, nh);
+    l.canvas.width = nw; l.canvas.height = nh;
+    l.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    l.ctx.clearRect(0, 0, nw, nh);
+    l.ctx.imageSmoothingEnabled = false;
+    l.ctx.drawImage(tmp, 0, 0);
+  }
+  ED.doc.w = nw; ED.doc.h = nh;
+  ED.movePreview = null;
+  ED.needsFit = true;
+  if (ED.stage && ED.stage.clientWidth) { ED.needsFit = false; edFit(); }
+  edRenderLayers(); edSyncLayerControls(); edUpdateDocInfo(); edUpdateHistUI();
+}
+
+function edOpenNewDialog() {
+  let wIn, hIn;
+  openModal('New image', body => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px';
+    const mk = (label, val) => {
+      const l = document.createElement('label'); l.className = 'field'; l.style.marginBottom = '0';
+      const s = document.createElement('span'); s.textContent = label;
+      const i = document.createElement('input'); i.type = 'number'; i.min = '1'; i.max = '4096'; i.value = String(val);
+      l.append(s, i); return { l, i };
+    };
+    const a = mk('Width (px)', 32), b = mk('Height (px)', 32);
+    wIn = a.i; hIn = b.i;
+    row.append(a.l, b.l);
+    body.appendChild(row);
+    const hint = document.createElement('div'); hint.className = 'hint'; hint.style.marginTop = '10px';
+    hint.textContent = 'Creates a new transparent image with one layer. Current image and undo history will be discarded.';
+    body.appendChild(hint);
+  }, [
+    { label: 'Cancel' },
+    {
+      label: 'Create', primary: true, onClick: () => {
+        const w = edClamp(parseInt(wIn.value, 10) || 32, 1, 4096);
+        const h = edClamp(parseInt(hIn.value, 10) || 32, 1, 4096);
+        if (ED.undo.length && !confirm('Discard the current image and create a new one?')) return false;
+        edSetTool('brush');
+        edNewDocRaw(w, h, 'untitled', null);
+        return true;
+      }
+    }
+  ]);
+}
+
+function edOpenResizeDialog() {
+  if (!ED.doc) return;
+  let wIn, hIn, lock, smooth;
+  const startW = ED.doc.w, startH = ED.doc.h;
+  openModal('Resize image', body => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px';
+    const mk = (label, val) => {
+      const l = document.createElement('label'); l.className = 'field'; l.style.marginBottom = '8px';
+      const s = document.createElement('span'); s.textContent = label;
+      const i = document.createElement('input'); i.type = 'number'; i.min = '1'; i.max = '4096'; i.value = String(val);
+      l.append(s, i); return { l, i };
+    };
+    const a = mk('Width (px)', startW), b = mk('Height (px)', startH);
+    wIn = a.i; hIn = b.i;
+    row.append(a.l, b.l);
+    const opt = document.createElement('label'); opt.className = 'optionrow';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true; lock = cb;
+    const span = document.createElement('span'); span.textContent = 'Keep aspect ratio';
+    opt.append(cb, span);
+    const opt2 = document.createElement('label'); opt2.className = 'optionrow';
+    const cb2 = document.createElement('input'); cb2.type = 'checkbox'; cb2.checked = false; smooth = cb2;
+    const span2 = document.createElement('span'); span2.textContent = 'Smooth scaling (off = crisp pixel art / nearest neighbor)';
+    opt2.append(cb2, span2);
+    body.append(row, opt, opt2);
+    wIn.addEventListener('input', () => {
+      if (!lock.checked) return;
+      const w = parseInt(wIn.value, 10);
+      if (w > 0) hIn.value = String(Math.max(1, Math.round(w * startH / startW)));
+    });
+    hIn.addEventListener('input', () => {
+      if (!lock.checked) return;
+      const h = parseInt(hIn.value, 10);
+      if (h > 0) wIn.value = String(Math.max(1, Math.round(h * startW / startH)));
+    });
+  }, [
+    { label: 'Cancel' },
+    {
+      label: 'Resize', primary: true, onClick: () => {
+        const w = edClamp(parseInt(wIn.value, 10) || ED.doc.w, 1, 4096);
+        const h = edClamp(parseInt(hIn.value, 10) || ED.doc.h, 1, 4096);
+        if (w === ED.doc.w && h === ED.doc.h) return true;
+        edResizeDoc(w, h, smooth.checked);
+        return true;
+      }
+    }
+  ]);
+}
+
+function edOpenAssetPicker(onPick) {
+  const assets = ALL.filter(a => a.fmt === 'png' || a.fmt === 'tga').slice().sort((a, b) => a.id.localeCompare(b.id));
+  let searchInput, listEl;
+  const render = () => {
+    const q = (searchInput.value || '').trim().toLowerCase();
+    const filtered = q ? assets.filter(a => a.id.toLowerCase().includes(q)) : assets;
+    const shown = filtered.slice(0, 150);
+    listEl.innerHTML = '';
+    if (!shown.length) {
+      const empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = 'No matching image assets.';
+      listEl.appendChild(empty); return;
+    }
+    for (const a of shown) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'assetpick-item';
+      b.innerHTML = `<span>${escHtml(a.id)}</span><span class="badge ${a.fmt}" style="margin-left:auto">${a.fmt.toUpperCase()}</span>`;
+      b.addEventListener('click', () => { closeModal(); onPick(a.id); });
+      listEl.appendChild(b);
+    }
+    if (filtered.length > shown.length) {
+      const more = document.createElement('div'); more.className = 'empty';
+      more.textContent = `Showing ${shown.length} of ${filtered.length} — refine your search`;
+      listEl.appendChild(more);
+    }
+  };
+  openModal('Choose asset ID', body => {
+    const hint = document.createElement('div'); hint.className = 'hint'; hint.style.marginTop = '0';
+    hint.textContent = 'The current image will be converted to the asset’s expected format (PNG or TGA) and added to the Builder.';
+    const search = document.createElement('input'); search.type = 'text';
+    search.placeholder = 'Search asset IDs…'; search.spellcheck = false; search.autocapitalize = 'off';
+    search.addEventListener('input', render);
+    const list = document.createElement('div'); list.className = 'assetpick-list';
+    searchInput = search; listEl = list;
+    body.append(hint, search, list);
+    render();
+  }, [{ label: 'Cancel' }]);
+}
+
+async function edOpenFileObject(file) {
+  if (!file) return;
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const img = await edDecodeImageBytes(bytes, file.name);
+    ED.assetId = null;
+    edLoadImageAsDoc(img, file.name);
+    toast('Opened ' + file.name, 'ok');
+  } catch (e) {
+    toast('Could not open image: ' + e.message, 'err');
+  }
+}
+
+async function edDecodeImageBytes(bytes, name) {
+  const isPng = bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+  const lower = String(name || '').toLowerCase();
+  if (isPng || lower.endsWith('.png')) return await decodePngBytes(bytes);
+  return decodeTGA(bytes);
+}
+
+async function edAddImageLayer(file) {
+  if (!file) return;
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const img = await edDecodeImageBytes(bytes, file.name);
+    if (!ED.doc) {
+      ED.assetId = null;
+      edLoadImageAsDoc(img, file.name);
+      return;
+    }
+    edPushUndo();
+    const layer = edMakeLayerObj(file.name.replace(/\.[^.]+$/, '') || 'Image layer', ED.doc.w, ED.doc.h, null);
+    layer.ctx.imageSmoothingEnabled = false;
+    layer.ctx.drawImage(imageDataToCanvas(img), 0, 0);
+    const idx = ED.doc.layers.findIndex(x => x.id === ED.activeId);
+    ED.doc.layers.splice(idx + 1, 0, layer);
+    ED.activeId = layer.id;
+    edRenderLayers(); edUpdateDocInfo(); edScheduleRender();
+    if (img.width !== ED.doc.w || img.height !== ED.doc.h) {
+      toast(`Layer placed at 0,0 (${img.width}×${img.height} into ${ED.doc.w}×${ED.doc.h})`, 'ok');
+    } else toast('Image layer added', 'ok');
+  } catch (e) {
+    toast('Could not add image layer: ' + e.message, 'err');
+  }
+}
+
+function edCompositeCanvas() {
+  if (!ED.doc) return null;
+  const c = document.createElement('canvas'); c.width = ED.doc.w; c.height = ED.doc.h;
+  const ctx = c.getContext('2d');
+  for (const l of ED.doc.layers) {
+    if (!l.visible || l.opacity <= 0) continue;
+    ctx.globalAlpha = l.opacity;
+    ctx.globalCompositeOperation = l.blend || 'source-over';
+    ctx.drawImage(l.canvas, 0, 0);
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  return c;
+}
+
+async function edExport(kind) {
+  if (!ED.doc) return;
+  const comp = edCompositeCanvas();
+  const base = (ED.assetId || String(ED.fileName || 'texture').replace(/\.[^.]+$/, '') || 'texture');
+  try {
+    if (kind === 'png') {
+      const bytes = await canvasToPngBytes(comp);
+      downloadBlob(bytes, `${base}.png`, 'image/png');
+      toast('PNG downloaded', 'ok');
+    } else {
+      const ctx = comp.getContext('2d');
+      const img = { width: comp.width, height: comp.height, data: ctx.getImageData(0, 0, comp.width, comp.height).data };
+      const bytes = encodeTGA(img);
+      downloadBlob(bytes, `${base}.tga`, 'image/x-tga');
+      toast('TGA downloaded', 'ok');
+    }
+  } catch (e) {
+    toast('Could not export: ' + e.message, 'err');
+  }
+}
+
+async function edApplyToBuilder(assetId) {
+  if (!ED.doc) return;
+  const asset = ASSET_BY_ID.get(assetId);
+  if (!asset || asset.fmt === 'json') { toast('Choose an image asset (PNG or TGA).', 'err'); return; }
+  const comp = edCompositeCanvas();
+  let bytes, ext;
+  if (asset.fmt === 'tga') {
+    const ctx = comp.getContext('2d');
+    const img = { width: comp.width, height: comp.height, data: ctx.getImageData(0, 0, comp.width, comp.height).data };
+    bytes = encodeTGA(img); ext = 'tga';
+  } else {
+    bytes = await canvasToPngBytes(comp); ext = 'png';
+  }
+  const old = state.files.get(asset.id);
+  if (old && old.url) URL.revokeObjectURL(old.url);
+  const url = ext === 'png' ? URL.createObjectURL(new Blob([bytes], { type: 'image/png' })) : null;
+  state.files.set(asset.id, {
+    bytes, name: `${asset.id}.${ext}`, ext, path: `textures/${asset.id}.${ext}`, url,
+    warn: null, err: null, size: bytes.length
+  });
+  ED.assetId = asset.id;
+  ED.fileName = `${asset.id}.${ext}`;
+  edUpdateDocInfo();
+  edUpdateToBuilderButton();
+  renderList();
+  updateStats();
+  refreshManifestPreview();
+  toast(`Saved ${asset.id} to Builder (${ext.toUpperCase()})`, 'ok');
+}
+
+function openEditorForBuilderAsset(id) {
+  const f = state.files.get(id);
+  const asset = ASSET_BY_ID.get(id);
+  if (!f || !asset || asset.fmt === 'json') return;
+  edDecodeImageBytes(f.bytes, f.name || (id + '.' + (f.ext || 'png'))).then(img => {
+    ED.assetId = null;
+    edLoadImageAsDoc(img, `${id}.${f.ext || 'png'}`);
+    ED.assetId = id;
+    edUpdateDocInfo();
+    edUpdateToBuilderButton();
+    showPage('editor', true);
+    toast(`Editing ${id}`, 'ok');
+  }).catch(e => {
+    toast('Could not open image: ' + e.message, 'err');
+  });
+}
+
+function edOnShow() {
+  if (!ED.doc || !ED.stage) return;
+  if (ED.needsFit) { ED.needsFit = false; edFit(); }
+  else edRender();
+  edUpdateDocInfo();
+  edUpdateToBuilderButton();
+}
+
+function edKeyDown(e) {
+  if (activeStudioPage !== 'editor' || modalIsOpen) return;
+  const tag = (e.target && e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  const ctrl = e.ctrlKey || e.metaKey;
+  if (ctrl && e.key.toLowerCase() === 'z') {
+    e.preventDefault();
+    if (e.shiftKey) edRedo(); else edUndo();
+    return;
+  }
+  if (ctrl && e.key.toLowerCase() === 'y') { e.preventDefault(); edRedo(); return; }
+  if (ctrl) return;
+  const k = e.key.toLowerCase();
+  const map = { b: 'brush', e: 'eraser', g: 'fill', i: 'picker', l: 'line', r: 'rect', o: 'ellipse', m: 'move', h: 'pan' };
+  if (map[k]) { edSetTool(map[k]); return; }
+  if (k === 'x') { const p = ED.primary; edSetPrimary(ED.secondary, true); edSetSecondary(p); return; }
+  if (k === '[' || k === ']') {
+    ED.brushSize = edClamp(ED.brushSize + (k === ']' ? 1 : -1), 1, 64);
+    const s = $('edBrushSize'); if (s) s.value = String(ED.brushSize);
+    const v = $('edBrushSizeVal'); if (v) v.textContent = String(ED.brushSize);
+    return;
+  }
+  if (e.code === 'Space') { e.preventDefault(); ED.spaceDown = true; if (ED.viewCanvas) ED.viewCanvas.style.cursor = 'grab'; }
+}
+
+function initEditor() {
+  ED.stage = $('edStage');
+  ED.viewCanvas = $('edView');
+  if (!ED.stage || !ED.viewCanvas) return;
+  ED.viewCtx = ED.viewCanvas.getContext('2d');
+  ED.initialized = true;
+
+  // palette
+  const palette = ['#000000', '#2b2b2b', '#555555', '#888888', '#bbbbbb', '#ffffff', '#ff4d9d', '#ff2d55', '#ff7f27', '#ffbf00', '#fff200', '#8cff2d', '#2dff6a', '#00c8a0', '#2dd8ff', '#2d7bff', '#6a4dff', '#b04dff', '#8b4513', '#5a3a22'];
+  const pal = $('edPalette');
+  if (pal) {
+    pal.innerHTML = palette.map(c => `<button type="button" class="ed-swatch" data-color="${c}" style="background:${c}" title="${c}"></button>`).join('');
+    pal.addEventListener('click', e => {
+      const b = e.target.closest('.ed-swatch'); if (!b) return;
+      edSetPrimary(b.dataset.color, true);
+    });
+  }
+
+  // tool buttons
+  const tools = $('edTools');
+  if (tools) tools.addEventListener('click', e => {
+    const b = e.target.closest('button[data-tool]'); if (!b) return;
+    edSetTool(b.dataset.tool);
+  });
+
+  // color controls
+  const pColor = $('edPrimaryColor');
+  if (pColor) pColor.addEventListener('input', () => edSetPrimary(pColor.value, false));
+  const sColor = $('edSecondaryColor');
+  if (sColor) sColor.addEventListener('input', () => edSetSecondary(sColor.value));
+  const hexIn = $('edHex');
+  if (hexIn) {
+    hexIn.addEventListener('change', () => {
+      const c = edHexToRgb(hexIn.value);
+      if (c) edSetPrimary(edRgbToHex(c.r, c.g, c.b), true);
+      else hexIn.value = ED.primary;
+    });
+  }
+  const alphaIn = $('edAlpha');
+  const alphaVal = $('edAlphaVal');
+  if (alphaIn) alphaIn.addEventListener('input', () => {
+    ED.alpha = parseInt(alphaIn.value, 10) || 0;
+    if (alphaVal) alphaVal.textContent = String(ED.alpha);
+  });
+  const swap = $('edSwapColor');
+  if (swap) swap.addEventListener('click', () => {
+    const p = ED.primary; edSetPrimary(ED.secondary, true); edSetSecondary(p);
+  });
+
+  // tool options
+  const sizeIn = $('edBrushSize'), sizeVal = $('edBrushSizeVal');
+  if (sizeIn) sizeIn.addEventListener('input', () => {
+    ED.brushSize = parseInt(sizeIn.value, 10) || 1;
+    if (sizeVal) sizeVal.textContent = String(ED.brushSize);
+  });
+  const tolIn = $('edTolerance'), tolVal = $('edToleranceVal');
+  if (tolIn) tolIn.addEventListener('input', () => {
+    ED.tolerance = parseInt(tolIn.value, 10) || 0;
+    if (tolVal) tolVal.textContent = String(ED.tolerance);
+  });
+  const mx = $('edMirrorX'); if (mx) mx.addEventListener('change', () => { ED.mirrorX = !!mx.checked; });
+  const my = $('edMirrorY'); if (my) my.addEventListener('change', () => { ED.mirrorY = !!my.checked; });
+  const grid = $('edGrid'); if (grid) grid.addEventListener('change', () => { ED.grid = !!grid.checked; edScheduleRender(); });
+
+  // file buttons / inputs
+  const openBtn = $('edOpenBtn'), openIn = $('edOpenInput');
+  if (openBtn && openIn) {
+    openBtn.addEventListener('click', () => { openIn.value = ''; openIn.click(); });
+    openIn.addEventListener('change', async () => { const f = openIn.files && openIn.files[0]; if (f) await edOpenFileObject(f); openIn.value = ''; });
+  }
+  const newBtn = $('edNewBtn'); if (newBtn) newBtn.addEventListener('click', edOpenNewDialog);
+  const addFileBtn = $('edAddLayerFileBtn'), layerIn = $('edLayerInput');
+  if (addFileBtn && layerIn) {
+    addFileBtn.addEventListener('click', () => { layerIn.value = ''; layerIn.click(); });
+    layerIn.addEventListener('change', async () => { const f = layerIn.files && layerIn.files[0]; if (f) await edAddImageLayer(f); layerIn.value = ''; });
+  }
+
+  // image actions
+  const on = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
+  on('edResizeBtn', edOpenResizeDialog);
+  on('edFlipHBtn', () => edFlipDoc(true));
+  on('edFlipVBtn', () => edFlipDoc(false));
+  on('edRotateBtn', edRotateDoc);
+  on('edUndoBtn', edUndo);
+  on('edRedoBtn', edRedo);
+  on('edSavePngBtn', () => edExport('png'));
+  on('edSaveTgaBtn', () => edExport('tga'));
+  on('edToBuilderBtn', () => {
+    if (!ED.doc) return;
+    const asset = ED.assetId ? ASSET_BY_ID.get(ED.assetId) : null;
+    if (asset && asset.fmt !== 'json') {
+      edApplyToBuilder(asset.id);
+    } else {
+      edOpenAssetPicker(id => { edApplyToBuilder(id); });
+    }
+  });
+
+  // layer controls
+  on('edAddLayerBtn', edAddLayer);
+  on('edDupLayerBtn', edDuplicateLayer);
+  on('edDeleteLayerBtn', edDeleteLayer);
+  on('edMergeLayerBtn', edMergeDown);
+  on('edUpLayerBtn', () => edMoveLayer(1));
+  on('edDownLayerBtn', () => edMoveLayer(-1));
+  on('edClearLayerBtn', edClearLayer);
+  on('edFlipLayerHBtn', () => edFlipLayer(true));
+  on('edFlipLayerVBtn', () => edFlipLayer(false));
+  const opacity = $('edLayerOpacity'), opacityVal = $('edLayerOpacityVal');
+  if (opacity) {
+    opacity.addEventListener('input', () => {
+      const l = edActiveLayer(); if (!l) return;
+      if (!ED.opacitySliding) { edPushUndo(); ED.opacitySliding = true; }
+      l.opacity = edClamp((parseInt(opacity.value, 10) || 0) / 100, 0, 1);
+      if (opacityVal) opacityVal.textContent = Math.round(l.opacity * 100) + '%';
+      edScheduleRender();
+    });
+    opacity.addEventListener('change', () => {
+      ED.opacitySliding = false;
+      if (ED.activeId) edRefreshLayerThumb(ED.activeId);
+      edUpdateHistUI();
+    });
+  }
+  const blend = $('edLayerBlend');
+  if (blend) {
+    blend.addEventListener('change', () => {
+      const l = edActiveLayer(); if (!l) return;
+      const newBlend = blend.value || 'source-over';
+      if (newBlend === l.blend) return;
+      edPushUndo();
+      l.blend = newBlend;
+      edScheduleRender();
+    });
+  }
+
+  // zoom buttons
+  on('edZoomIn', () => { if (ED.stage) edZoomAt(1.25, ED.stage.clientWidth / 2, ED.stage.clientHeight / 2); });
+  on('edZoomOut', () => { if (ED.stage) edZoomAt(0.8, ED.stage.clientWidth / 2, ED.stage.clientHeight / 2); });
+  on('edZoomFit', edFit);
+  on('edZoom100', () => {
+    if (!ED.doc || !ED.stage) return;
+    ED.zoom = 1;
+    ED.panX = (ED.stage.clientWidth - ED.doc.w) / 2;
+    ED.panY = (ED.stage.clientHeight - ED.doc.h) / 2;
+    edUpdateZoomLabel(); edRender();
+  });
+
+  // pointer / wheel / context menu
+  const view = ED.viewCanvas;
+  view.addEventListener('pointerdown', edPointerDown, { passive: false });
+  view.addEventListener('pointermove', edPointerMove, { passive: false });
+  view.addEventListener('pointerup', edPointerUp);
+  view.addEventListener('pointercancel', edPointerCancel);
+  view.addEventListener('contextmenu', e => e.preventDefault());
+  view.addEventListener('wheel', e => {
+    if (!ED.doc) return;
+    e.preventDefault();
+    const rect = view.getBoundingClientRect();
+    edZoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - rect.left, e.clientY - rect.top);
+  }, { passive: false });
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => { if (activeStudioPage === 'editor') edRender(); });
+    ro.observe(ED.stage);
+  }
+  window.addEventListener('resize', () => { if (activeStudioPage === 'editor') edRender(); });
+
+  document.addEventListener('keydown', edKeyDown);
+  document.addEventListener('keyup', e => {
+    if (e.code === 'Space') { ED.spaceDown = false; if (ED.viewCanvas && ED.tool !== 'pan') ED.viewCanvas.style.cursor = ED.tool === 'move' ? 'move' : 'crosshair'; }
+  });
+
+  // initial document
+  edSetTool('brush');
+  edNewDocRaw(32, 32, 'untitled', null);
+  edSetPrimary('#ff4d9d', true);
+  edSetSecondary('#ffffff');
+}
+
+function initStudio() {
+  initModal();
+  initEditor();
+  initConverter();
+  initPageNav();
+}
+
 /* ============================================================
    INIT
    ============================================================ */
@@ -1024,6 +4454,7 @@ function init(){
 }
 
 init();
+initStudio();
 
 })();
 </script>
