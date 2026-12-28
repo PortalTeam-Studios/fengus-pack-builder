@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<title>Fengus Resource Pack Builder</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:#0f1115;color:#e6e9ef;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:15px;line-height:1.45;
+  padding-bottom:120px;
+  -webkit-text-size-adjust:100%;
+  overscroll-behavior-y:contain;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 14px}
+header{padding:22px 14px 6px;text-align:center}
+h1{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:#8b93a7;font-size:12.5px}
+
+.card{background:#171a21;border:1px solid #2a2f3a;border-radius:14px;padding:14px;margin-bottom:14px}
+.card>h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8b93a7;margin:0 0 12px;font-weight:700}
+
+label.field{display:block;margin-bottom:11px}
+label.field>span{display:block;font-size:11.5px;color:#8b93a7;margin-bottom:5px;font-weight:600;letter-spacing:.03em}
+input[type=text],textarea,input[type=number],select{
+  width:100%;background:#0f1115;border:1px solid #2a2f3a;color:#e6e9ef;
+  border-radius:10px;padding:11px 12px;font-size:16px;font-family:inherit;
+  transition:border-color .15s;
+}
+input[type=text]:focus,textarea:focus,select:focus{outline:none;border-color:#4c8dff}
+textarea{resize:vertical;min-height:64px}
+.hint{font-size:11.5px;color:#6b7385;margin-top:5px;line-height:1.4}
+
+button{font-family:inherit;font-size:14px;cursor:pointer;border-radius:10px;
+  border:1px solid #2a2f3a;background:#1e222b;color:#e6e9ef;padding:10px 14px;
+  transition:transform .08s,background .15s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:#4c8dff;border-color:#4c8dff;color:#fff;font-weight:700}
+.btn-primary:active{background:#3d7aee}
+.btn-ghost{background:transparent}
+.btn-danger{color:#e74c3c;border-color:#3a2226;background:#1e1618}
+
+/* ---- chips ---- */
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 9px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:7px 12px;border-radius:999px;border:1px solid #2a2f3a;
+  background:#1e222b;color:#8b93a7;font-size:12.5px;white-space:nowrap;font-weight:600}
+.chip.active{background:#4c8dff;border-color:#4c8dff;color:#fff}
+
+/* ---- search ---- */
+.searchwrap{position:relative;margin-bottom:4px}
+.searchwrap input{padding-left:34px}
+.searchwrap::before{content:"⌕";position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  color:#6b7385;font-size:17px;pointer-events:none}
+
+/* ---- asset list ---- */
+.listinfo{font-size:11.5px;color:#6b7385;padding:2px 2px 8px}
+.assetlist{background:#171a21;border:1px solid #2a2f3a;border-radius:12px;overflow:hidden}
+.asset{display:flex;align-items:center;gap:10px;padding:9px 11px;border-bottom:1px solid #20242d;min-height:52px}
+.asset:last-child{border-bottom:none}
+.asset .id{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12px;word-break:break-all;flex:1;line-height:1.3}
+.asset .info{flex:1;min-width:0}
+.asset .fname{font-size:11px;color:#8b93a7;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.asset .warnline{font-size:11px;color:#f0a500;margin-top:2px;line-height:1.3}
+.asset .errline{font-size:11px;color:#e74c3c;margin-top:2px;line-height:1.3}
+
+.badge{display:inline-block;font-size:9.5px;font-weight:800;padding:2px 5px;border-radius:4px;
+  letter-spacing:.05em;flex:0 0 auto}
+.badge.png{background:#14331f;color:#4ade80}
+.badge.tga{background:#3a2b12;color:#fbbf24}
+.badge.json{background:#122a38;color:#38bdf8}
+
+.thumb{width:38px;height:38px;border-radius:8px;background:#0f1115;border:1px solid #2a2f3a;
+  object-fit:contain;image-rendering:pixelated;flex:0 0 auto;display:flex;align-items:center;
+  justify-content:center;font-size:9px;color:#6b7385;font-weight:700;letter-spacing:.03em}
+
+.pickbtn{flex:0 0 auto;padding:8px 13px;font-size:13px;border-radius:9px;background:#1e222b;
+  border:1px solid #2a2f3a;color:#c3cad9;font-weight:600}
+.xbtn{flex:0 0 auto;width:34px;height:34px;padding:0;border-radius:9px;font-size:15px;
+  background:#1e1618;border-color:#3a2226;color:#e74c3c;display:flex;align-items:center;justify-content:center}
+
+.empty{padding:24px 14px;text-align:center;color:#6b7385;font-size:13px}
+
+.morebtn{display:block;width:100%;margin-top:10px;padding:12px;font-size:13.5px;
+  background:#1e222b;border:1px solid #2a2f3a;border-radius:10px;color:#c3cad9;font-weight:600}
+
+/* ---- icon ---- */
+.iconrow{display:flex;gap:12px;align-items:center}
+.iconprev{width:64px;height:64px;border-radius:12px;background:#0f1115;border:1px solid #2a2f3a;
+  object-fit:cover;flex:0 0 auto;image-rendering:pixelated}
+.iconprev.placeholder{display:flex;align-items:center;justify-content:center;color:#4a5262;font-size:10px}
+
+/* ---- footer ---- */
+.footer{position:fixed;left:0;right:0;bottom:0;z-index:50;
+  background:rgba(15,17,21,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-top:1px solid #2a2f3a;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  display:flex;gap:10px;align-items:center}
+.footer .stats{flex:1;font-size:11.5px;color:#8b93a7;line-height:1.35}
+.footer .stats b{color:#e6e9ef;font-size:13px;display:block}
+.footer button{flex:0 0 auto;padding:12px 20px;font-size:14.5px}
+
+/* ---- misc ---- */
+details summary{cursor:pointer;font-size:12.5px;color:#8b93a7;font-weight:600;padding:6px 0;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸ ";color:#4c8dff}
+details[open] summary::before{content:"▾ "}
+pre{background:#0f1115;border:1px solid #2a2f3a;border-radius:10px;padding:11px;
+  font-size:11px;overflow-x:auto;margin:8px 0 0;line-height:1.5;color:#9fb3d0;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;-webkit-overflow-scrolling:touch}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);
+  background:#1e222b;border:1px solid #2a2f3a;border-radius:11px;padding:11px 17px;
+  font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:100;
+  max-width:88vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:#5a2226;color:#ff8b80}
+.toast.ok{border-color:#1e4a2f;color:#7ee2a8}
+.install li{font-size:12.5px;color:#a8b0c0;margin-bottom:6px;line-height:1.5}
+.install ol{padding-left:19px;margin:0}
+code{background:#0f1115;border:1px solid #2a2f3a;border-radius:5px;padding:1px 5px;
+  font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#9fb3d0}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Fengus Resource Pack Builder</h1>
+  <div class="sub">Create a resource pack — no coding required</div>
+</header>
+
+<div class="wrap">
+
+  <!-- PACK DETAILS -->
+  <div class="card">
+    <h2>Pack Details</h2>
+
+    <label class="field">
+      <span>Pack name</span>
+      <input type="text" id="packName" placeholder="My Cool Pack" maxlength="60">
+    </label>
+
+    <label class="field">
+      <span>Pack ID (unique, letters / numbers / underscores)</span>
+      <input type="text" id="packId" placeholder="my_cool_pack" maxlength="40" spellcheck="false" autocapitalize="off">
+      <div class="hint">Auto-filled from the name. Cannot be <code>vanilla</code>. Changing it resets the pack's active state in the launcher.</div>
+    </label>
+
+    <label class="field">
+      <span>Description</span>
+      <textarea id="packDesc" placeholder="A short description of my pack." maxlength="200"></textarea>
+    </label>
+
+    <label class="field">
+      <span>Author</span>
+      <input type="text" id="packAuthor" placeholder="Your Name" maxlength="40">
+    </label>
+
+    <h2 style="margin-top:16px">Pack Icon <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#6b7385">(optional)</span></h2>
+    <div class="iconrow">
+      <div class="iconprev placeholder" id="iconPrev">NONE</div>
+      <div style="flex:1;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="pickbtn" id="iconPick">Choose PNG</button>
+        <button class="xbtn" id="iconClear" style="display:none;width:auto;padding:0 12px">Remove</button>
+      </div>
+    </div>
+    <div class="hint">Square PNG works best (128×128 or 256×256). Saved as <code>pack_icon.png</code> in the pack's top folder.</div>
+  </div>
+
+  <!-- ASSETS -->
+  <div class="card">
+    <h2>Textures &amp; Models</h2>
+
+    <div class="searchwrap">
+      <input type="text" id="search" placeholder="Search asset IDs…" spellcheck="false" autocapitalize="off" autocomplete="off">
+    </div>
+
+    <div class="chips" id="chips"></div>
+    <div class="listinfo" id="listInfo"></div>
+    <div class="assetlist" id="assetList"></div>
+    <button class="morebtn" id="moreBtn" style="display:none">Show more</button>
+  </div>
+
+  <!-- EXPORT -->
+  <div class="card">
+    <h2>Export</h2>
+    <details>
+      <summary>Preview manifest.json</summary>
+      <pre id="manifestPrev">{}</pre>
+    </details>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn-primary" id="exportBtn2" style="flex:1;min-width:140px">Download pack .zip</button>
+      <button class="btn-danger" id="clearBtn">Clear all textures</button>
+    </div>
+    <div class="hint" id="exportHint"></div>
+  </div>
+
+  <!-- INSTALL -->
+  <div class="card">
+    <h2>How to Install</h2>
+    <div class="install">
+      <ol>
+        <li>Tap <b>Download pack .zip</b> and save the file.</li>
+        <li>Extract the ZIP — you'll get a folder named after your <code>pack_id</code>.</li>
+        <li>Move that folder into <code>games/com.mojang/minecraftpe/texturepacks/</code></li>
+        <li>Open the launcher → <b>Resource packs</b> → tap your pack → <b>Activate</b>.</li>
+        <li><b>Fully close and reopen the game.</b> Textures are only read at boot.</li>
+      </ol>
+      <p style="font-size:12px;color:#6b7385;margin:10px 0 0">
+        Packs must be <b>folders</b>, not zips. <code>manifest.json</code> must sit directly inside the pack folder.
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="stats">
+    <b id="statCount">0 textures</b>
+    <span id="statHint">Nothing selected yet</span>
+  </div>
+  <button class="btn-primary" id="exportBtn">Export</button>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="fileInput" hidden>
+<input type="file" id="iconInput" accept=".png,image/png" hidden>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   DATA — all 1,049 supported asset IDs
+   ============================================================ */
+
+const MOBS = `
+mob.bat mob.blaze mob.cat.black mob.cat.ocelot mob.cat.red mob.cat.siamese mob.chicken mob.cow
+mob.cow.mooshroom mob.creeper mob.creeper.armor mob.dummy mob.enderman mob.ghast mob.ghast.shooting mob.horse.armor.diamond
+mob.horse.armor.gold mob.horse.armor.iron mob.horse.armor.leather mob.horse.armor.none mob.horse.black mob.horse.brown mob.horse.chestnut mob.horse.creamy
+mob.horse.darkbrown mob.horse.donkey mob.horse.gray mob.horse.markings.blackdots mob.horse.markings.none mob.horse.markings.white mob.horse.markings.whitedots mob.horse.markings.whitefield
+mob.horse.mule mob.horse.skeleton mob.horse.white mob.horse.zombie mob.husk mob.iron_golem mob.pig mob.pig.saddled
+mob.rabbit.black mob.rabbit.brown mob.rabbit.gold mob.rabbit.salt mob.rabbit.toast mob.rabbit.white mob.rabbit.white_splotched mob.saddle
+mob.sheep mob.silverfish mob.skeleton mob.skeleton.wither mob.slime mob.slime.lava mob.snow_golem mob.spider
+mob.spider.cave mob.squid mob.stray mob.stray.overlay mob.villager.butcher mob.villager.farmer mob.villager.librarian mob.villager.priest
+mob.villager.smith mob.witch mob.wolf mob.wolf.angry mob.wolf.tame mob.zombie mob.zombie.pig mob.zombie.villager.butcher
+mob.zombie.villager.farmer mob.zombie.villager.librarian mob.zombie.villager.priest mob.zombie.villager.smith
+`.trim().split(/\s+/);
+
+const ARMOR = `
+armor.chain_1 armor.chain_2 armor.diamond_1 armor.diamond_2 armor.gold_1 armor.gold_2 armor.iron_1 armor.iron_2
+armor.leather_1 armor.leather_2
+`.trim().split(/\s+/);
+
+const ENTITIES = `
+entity.arrow entity.boat.acacia entity.boat.birch entity.boat.darkoak entity.boat.jungle entity.boat.oak entity.boat.spruce entity.fishhook
+entity.lead.knot entity.lead.rope entity.minecart entity.piston.arm entity.piston.arm.sticky entity.sign
+`.trim().split(/\s+/);
+
+const OTHER = `
+atlas.compass atlas.fire atlas.items.meta atlas.lava.flow atlas.lava.still atlas.particles atlas.portal atlas.terrain.meta
+atlas.watch atlas.water.cauldron atlas.water.flow atlas.water.still block.graphics.meta destroy.stage0 destroy.stage1 destroy.stage2
+destroy.stage3 destroy.stage4 destroy.stage5 destroy.stage6 destroy.stage7 destroy.stage8 destroy.stage9 enchanting_table.book
+enchanting_table.book_shadow experience_orb gui.pumpkinblur item.glint item.map.background item.map.icons mob.models sky.clouds
+sky.moon sky.rain sky.snow sky.sun sky.weather
+`.trim().split(/\s+/);
+
+const BLOCKS = `
+block.anvil.base block.anvil.top.damaged.0 block.anvil.top.damaged.1 block.anvil.top.damaged.2 block.beacon block.bed.feet.end block.bed.feet.side block.bed.feet.top
+block.bed.head.end block.bed.head.side block.bed.head.top block.bedrock block.beetroot.stage.0 block.beetroot.stage.1 block.beetroot.stage.2 block.beetroot.stage.3
+block.bookshelf block.brewing.stand block.brewing.stand.base block.brick block.build.allow block.build.deny block.cactus.bottom block.cactus.side
+block.cactus.top block.cake.bottom block.cake.inner block.cake.side block.cake.top block.camera.back block.camera.front block.camera.side
+block.camera.top block.carried.waterlily block.carrots.stage.0 block.carrots.stage.1 block.carrots.stage.2 block.carrots.stage.3 block.cauldron.bottom block.cauldron.inner
+block.cauldron.side block.cauldron.top block.cauldron.water block.chest.front block.chest.side block.chest.top block.clay block.coal.block
+block.coal.ore block.cobblestone block.cobblestone.mossy block.cocoa.stage.0 block.cocoa.stage.1 block.cocoa.stage.2 block.command.block block.comparator.off
+block.comparator.on block.crafting.table.front block.crafting.table.side block.crafting.table.top block.daylight.detector.inverted.top block.daylight.detector.side block.daylight.detector.top block.deadbush
+block.destroy.stage.0 block.destroy.stage.1 block.destroy.stage.2 block.destroy.stage.3 block.destroy.stage.4 block.destroy.stage.5 block.destroy.stage.6 block.destroy.stage.7
+block.destroy.stage.8 block.destroy.stage.9 block.diamond.block block.diamond.ore block.dirt block.dirt.podzol.side block.dirt.podzol.top block.dispenser.front.horizontal
+block.dispenser.front.vertical block.door.acacia.lower block.door.acacia.upper block.door.birch.lower block.door.birch.upper block.door.dark.oak.lower block.door.dark.oak.upper block.door.iron.lower
+block.door.iron.upper block.door.jungle.lower block.door.jungle.upper block.door.spruce.lower block.door.spruce.upper block.door.wood.lower block.door.wood.upper block.double.plant.fern.bottom
+block.double.plant.fern.carried block.double.plant.fern.top block.double.plant.grass.bottom block.double.plant.grass.carried block.double.plant.grass.top block.double.plant.paeonia.bottom block.double.plant.paeonia.top block.double.plant.rose.bottom
+block.double.plant.rose.top block.double.plant.sunflower.back block.double.plant.sunflower.bottom block.double.plant.sunflower.front block.double.plant.sunflower.top block.double.plant.syringa.bottom block.double.plant.syringa.top block.dragon.egg
+block.dropper.front.horizontal block.dropper.front.vertical block.emerald.block block.emerald.ore block.enchanting.table.bottom block.enchanting.table.side block.enchanting.table.top block.end.stone
+block.endframe.eye block.endframe.side block.endframe.top block.farmland.dry block.farmland.wet block.fern block.fern.carried block.fire.0
+block.fire.1 block.fire.layer.0 block.fire.layer.1 block.flower.allium block.flower.blue.orchid block.flower.dandelion block.flower.houstonia block.flower.oxeye.daisy
+block.flower.paeonia block.flower.pot block.flower.rose block.flower.rose.blue block.flower.tulip.orange block.flower.tulip.pink block.flower.tulip.red block.flower.tulip.white
+block.furnace.front.off block.furnace.front.on block.furnace.side block.furnace.top block.glass block.glass.pane.top block.glowing.obsidian block.glowstone
+block.gold.block block.gold.ore block.grass.carried block.grass.path.side block.grass.path.top block.grass.side block.grass.side.carried block.grass.side.snowed
+block.grass.top block.gravel block.hardened.clay block.hardened.clay.stained.black block.hardened.clay.stained.blue block.hardened.clay.stained.brown block.hardened.clay.stained.cyan block.hardened.clay.stained.gray
+block.hardened.clay.stained.green block.hardened.clay.stained.light.blue block.hardened.clay.stained.lime block.hardened.clay.stained.magenta block.hardened.clay.stained.orange block.hardened.clay.stained.pink block.hardened.clay.stained.purple block.hardened.clay.stained.red
+block.hardened.clay.stained.silver block.hardened.clay.stained.white block.hardened.clay.stained.yellow block.hay.block.side block.hay.block.top block.hopper.inside block.hopper.outside block.hopper.top
+block.ice block.ice.packed block.iron.bars block.iron.block block.iron.ore block.iron.trapdoor block.itemframe.background block.jukebox.side
+block.jukebox.top block.ladder block.lapis.block block.lapis.ore block.lava block.leaves.acacia block.leaves.acacia.carried block.leaves.acacia.opaque
+block.leaves.big.oak block.leaves.big.oak.carried block.leaves.big.oak.opaque block.leaves.birch block.leaves.birch.carried block.leaves.birch.opaque block.leaves.jungle block.leaves.jungle.carried
+block.leaves.jungle.opaque block.leaves.oak block.leaves.oak.carried block.leaves.oak.opaque block.leaves.spruce block.leaves.spruce.carried block.leaves.spruce.opaque block.lever
+block.log.acacia block.log.acacia.top block.log.big.oak block.log.big.oak.top block.log.birch block.log.birch.top block.log.jungle block.log.jungle.top
+block.log.oak block.log.oak.top block.log.spruce block.log.spruce.top block.melon.side block.melon.stem.connected block.melon.stem.disconnected block.melon.top
+block.missing.tile block.mob.spawner block.mushroom.block.inside block.mushroom.block.skin.brown block.mushroom.block.skin.red block.mushroom.block.skin.stem block.mushroom.brown block.mushroom.red
+block.mycelium.side block.mycelium.top block.nether.brick block.nether.wart.stage.0 block.nether.wart.stage.1 block.nether.wart.stage.2 block.netherrack block.noteblock
+block.observer.back block.observer.front block.observer.side block.observer.top block.obsidian block.piston.bottom block.piston.inner block.piston.side
+block.piston.top.normal block.piston.top.sticky block.planks.acacia block.planks.big.oak block.planks.birch block.planks.jungle block.planks.oak block.planks.spruce
+block.portal block.potatoes.stage.0 block.potatoes.stage.1 block.potatoes.stage.2 block.potatoes.stage.3 block.pumpkin.face.off block.pumpkin.face.on block.pumpkin.side
+block.pumpkin.stem.connected block.pumpkin.stem.disconnected block.pumpkin.top block.quartz.block.bottom block.quartz.block.chiseled block.quartz.block.chiseled.top block.quartz.block.lines block.quartz.block.lines.top
+block.quartz.block.side block.quartz.block.top block.quartz.ore block.rail.activator block.rail.activator.powered block.rail.detector block.rail.detector.powered block.rail.golden
+block.rail.golden.powered block.rail.normal block.rail.normal.turned block.reactor.core.stage.0 block.reactor.core.stage.1 block.reactor.core.stage.2 block.red.sand block.red.sandstone.bottom
+block.red.sandstone.carved block.red.sandstone.normal block.red.sandstone.smooth block.red.sandstone.top block.redstone.block block.redstone.dust.cross block.redstone.dust.line block.redstone.lamp.off
+block.redstone.lamp.on block.redstone.ore block.redstone.torch.off block.redstone.torch.on block.reeds block.repeater.off block.repeater.on block.sand
+block.sandstone.bottom block.sandstone.carved block.sandstone.normal block.sandstone.smooth block.sandstone.top block.sapling.acacia block.sapling.birch block.sapling.jungle
+block.sapling.oak block.sapling.roofed.oak block.sapling.spruce block.sea.lantern block.slime block.snow block.soul.sand block.sponge
+block.stone block.stone.andesite block.stone.andesite.smooth block.stone.diorite block.stone.diorite.smooth block.stone.granite block.stone.granite.smooth block.stone.slab.side
+block.stone.slab.top block.stonebrick block.stonebrick.carved block.stonebrick.cracked block.stonebrick.mossy block.stonecutter.bottom block.stonecutter.other.side block.stonecutter.side
+block.stonecutter.top block.tallgrass block.tallgrass.carried block.tnt.bottom block.tnt.side block.tnt.top block.torch.on block.trapdoor
+block.trip.wire block.trip.wire.source block.vine block.vine.carried block.water block.waterlily block.web block.wheat.stage.0
+block.wheat.stage.1 block.wheat.stage.2 block.wheat.stage.3 block.wheat.stage.4 block.wheat.stage.5 block.wheat.stage.6 block.wheat.stage.7 block.wool.colored.black
+block.wool.colored.blue block.wool.colored.brown block.wool.colored.cyan block.wool.colored.gray block.wool.colored.green block.wool.colored.light.blue block.wool.colored.lime block.wool.colored.magenta
+block.wool.colored.orange block.wool.colored.pink block.wool.colored.purple block.wool.colored.red block.wool.colored.silver block.wool.colored.white block.wool.colored.yellow
+`.trim().split(/\s+/);
+
+const ITEMS = `
+item.apple item.apple.golden item.arrow item.art item.bed item.beef.cooked item.beef.raw item.beetroot
+item.beetroot.soup item.blaze.powder item.blaze.rod item.boat item.boat.acacia item.boat.birch item.boat.darkoak item.boat.jungle
+item.boat.oak item.boat.spruce item.bone item.book.enchanted item.book.normal item.book.portfolio item.book.writable item.book.written
+item.bow.pulling.0 item.bow.pulling.1 item.bow.pulling.2 item.bow.standby item.bowl item.bread item.brewing.stand item.brick
+item.bucket.empty item.bucket.lava item.bucket.milk item.bucket.water item.cake item.camera item.carrot item.carrot.golden
+item.carrot.on.a.stick item.cauldron item.chainmail.boots item.chainmail.chestplate item.chainmail.helmet item.chainmail.leggings item.charcoal item.chest
+item.chest.double item.chest.trapped item.chest.trapped.double item.chicken.cooked item.chicken.raw item.clay.ball item.clock.item item.coal
+item.comparator item.compass.item item.cookie item.diamond item.diamond.axe item.diamond.boots item.diamond.chestplate item.diamond.helmet
+item.diamond.hoe item.diamond.horse.armor item.diamond.leggings item.diamond.pickaxe item.diamond.shovel item.diamond.sword item.door.acacia item.door.birch
+item.door.dark.oak item.door.iron item.door.jungle item.door.spruce item.door.wood item.dye.powder.black item.dye.powder.blue item.dye.powder.brown
+item.dye.powder.cyan item.dye.powder.gray item.dye.powder.green item.dye.powder.light.blue item.dye.powder.lime item.dye.powder.magenta item.dye.powder.orange item.dye.powder.pink
+item.dye.powder.purple item.dye.powder.red item.dye.powder.silver item.dye.powder.white item.dye.powder.yellow item.egg item.egg.bat item.egg.blaze
+item.egg.cave.spider item.egg.chicken item.egg.cow item.egg.creeper item.egg.donkey item.egg.enderman item.egg.endermite item.egg.ghast
+item.egg.guardian item.egg.horse item.egg.husk item.egg.lava.slime item.egg.mule item.egg.mushroomcow item.egg.null item.egg.ocelot
+item.egg.pig item.egg.pigzombie item.egg.rabbit item.egg.sheep item.egg.silverfish item.egg.skeleton item.egg.skeletonhorse item.egg.slime
+item.egg.spider item.egg.squid item.egg.stray item.egg.villager item.egg.witch item.egg.wither item.egg.wolf item.egg.zombie
+item.egg.zombiehorse item.emerald item.empty.armor.slot.boots item.empty.armor.slot.chestplate item.empty.armor.slot.helmet item.empty.armor.slot.leggings item.ender.eye item.experience.bottle
+item.feather item.fireball item.fireworks item.fireworks.charge item.fireworks.charge.overlay item.fish.clownfish.raw item.fish.cooked item.fish.pufferfish.raw
+item.fish.raw item.fish.salmon.cooked item.fish.salmon.raw item.fishing.rod.cast item.fishing.rod.uncast item.flint item.flint.and.steel item.flower.pot
+item.ghast.tear item.glowstone.dust item.gold.axe item.gold.boots item.gold.chestplate item.gold.helmet item.gold.hoe item.gold.horse.armor
+item.gold.ingot item.gold.leggings item.gold.nugget item.gold.pickaxe item.gold.shovel item.gold.sword item.gunpowder item.hopper
+item.iron.axe item.iron.boots item.iron.chestplate item.iron.helmet item.iron.hoe item.iron.horse.armor item.iron.ingot item.iron.leggings
+item.iron.pickaxe item.iron.shovel item.iron.sword item.item.frame item.lead item.leather item.leather.boots item.leather.chestplate
+item.leather.helmet item.leather.horse.armor item.leather.leggings item.lever item.magma.cream item.map.empty item.map.filled item.melon
+item.melon.speckled item.minecart.chest item.minecart.furnace item.minecart.hopper item.minecart.normal item.minecart.tnt item.mushroom.stew item.mutton.cooked
+item.mutton.raw item.name.tag item.nether.star item.nether.wart item.netherbrick item.painting item.paper item.porkchop.cooked
+item.porkchop.raw item.potato item.potato.baked item.potato.poisonous item.potion.bottle.absorption item.potion.bottle.blindness item.potion.bottle.confusion item.potion.bottle.damageBoost
+item.potion.bottle.digSlowdown item.potion.bottle.digSpeed item.potion.bottle.drinkable item.potion.bottle.empty item.potion.bottle.fireResistance item.potion.bottle.harm item.potion.bottle.heal item.potion.bottle.hunger
+item.potion.bottle.invisibility item.potion.bottle.jump item.potion.bottle.moveSlowdown item.potion.bottle.moveSpeed item.potion.bottle.nightVision item.potion.bottle.poison item.potion.bottle.regeneration item.potion.bottle.resistance
+item.potion.bottle.saturation item.potion.bottle.splash item.potion.bottle.splash.absorption item.potion.bottle.splash.blindness item.potion.bottle.splash.confusion item.potion.bottle.splash.damageBoost item.potion.bottle.splash.digSlowdown item.potion.bottle.splash.digSpeed
+item.potion.bottle.splash.fireResistance item.potion.bottle.splash.harm item.potion.bottle.splash.heal item.potion.bottle.splash.healthBoost item.potion.bottle.splash.hunger item.potion.bottle.splash.invisibility item.potion.bottle.splash.jump item.potion.bottle.splash.moveSlowdown
+item.potion.bottle.splash.moveSpeed item.potion.bottle.splash.nightVision item.potion.bottle.splash.poison item.potion.bottle.splash.regeneration item.potion.bottle.splash.resistance item.potion.bottle.splash.saturation item.potion.bottle.splash.waterBreathing item.potion.bottle.splash.weakness
+item.potion.bottle.splash.wither item.potion.bottle.waterBreathing item.potion.bottle.weakness item.potion.bottle.wither item.potion.overlay item.prismarine.crystals item.prismarine.shard item.pumpkin.pie
+item.quartz item.rabbit.cooked item.rabbit.foot item.rabbit.hide item.rabbit.raw item.rabbit.stew item.record.11 item.record.13
+item.record.blocks item.record.cat item.record.chirp item.record.far item.record.mall item.record.mellohi item.record.stal item.record.strad
+item.record.wait item.record.ward item.redstone.dust item.reeds item.repeater item.rotten.flesh item.ruby item.saddle
+item.screenshot_frame item.seeds.beetroot item.seeds.melon item.seeds.pumpkin item.seeds.wheat item.shears item.sign item.skull.creeper
+item.skull.skeleton item.skull.steve item.skull.wither item.skull.zombie item.slimeball item.snowball item.spawn.egg item.spawn.egg.overlay
+item.spider.eye item.spider.eye.fermented item.stick item.stone.axe item.stone.hoe item.stone.pickaxe item.stone.shovel item.stone.sword
+item.string item.sugar item.tipped.arrow item.tipped.arrow.base item.tipped.arrow.fireres item.tipped.arrow.harm item.tipped.arrow.head item.tipped.arrow.healing
+item.tipped.arrow.invisibility item.tipped.arrow.leaping item.tipped.arrow.luck item.tipped.arrow.nightvision item.tipped.arrow.poison item.tipped.arrow.regen item.tipped.arrow.slow item.tipped.arrow.strength
+item.tipped.arrow.swift item.tipped.arrow.waterbreathing item.tipped.arrow.weakness item.wheat item.wood.axe item.wood.hoe item.wood.pickaxe item.wood.shovel
+item.wood.sword
+`.trim().split(/\s+/);
+
+const GUI = `
+background.panorama.0 background.panorama.1 background.panorama.2 background.panorama.3 background.panorama.4 background.panorama.5 gui.background gui.background.panorama.overlay
+gui.bg32 gui.book gui.default.world gui.enchanting.table gui.grey.border gui.gui gui.gui2 gui.icons
+gui.newgui.add.server gui.newgui.anvil.arrow gui.newgui.anvil.crossout gui.newgui.anvil.hammer gui.newgui.anvil.plus gui.newgui.arrow gui.newgui.arrow.large gui.newgui.arrow.left
+gui.newgui.arrow.right gui.newgui.banners gui.newgui.banners.transparent gui.newgui.big.red.x gui.newgui.black gui.newgui.button.new gui.newgui.button.with.border gui.newgui.button.with.border.hover
+gui.newgui.button.with.border.pressed gui.newgui.button.with.border.pressed.no.hover gui.newgui.buttons.border.base gui.newgui.buttons.border.base.press gui.newgui.buttons.border.hover gui.newgui.buttons.border.hover.press gui.newgui.buttons.borderless.base gui.newgui.buttons.borderless.hover
+gui.newgui.buttons.borderless.hover.press gui.newgui.buttons.checkbox.check gui.newgui.buttons.checkbox.checkbox.checked gui.newgui.buttons.checkbox.checkbox.checked.disabled gui.newgui.buttons.checkbox.checkbox.checked.hover gui.newgui.buttons.checkbox.checkbox.checked.white.border gui.newgui.buttons.checkbox.checkbox.checked.white.border.disabled gui.newgui.buttons.checkbox.checkbox.filled
+gui.newgui.buttons.checkbox.checkbox.filled.disabled gui.newgui.buttons.checkbox.checkbox.filled.hover gui.newgui.buttons.checkbox.checkbox.filled.hover2 gui.newgui.buttons.checkbox.checkbox.filled.white.border gui.newgui.buttons.checkbox.checkbox.filled.white.border.disabled gui.newgui.buttons.checkbox.checkbox.filled.white.border2 gui.newgui.buttons.checkbox.checkbox.filled.yellow gui.newgui.buttons.checkbox.checkbox.filled.yellow.white.border
+gui.newgui.buttons.checkbox.checkbox.filled2 gui.newgui.buttons.checkbox.checkbox.un.filled gui.newgui.buttons.checkbox.checkbox.un.filled.hover gui.newgui.buttons.checkbox.checkbox.un.filled.white.border gui.newgui.buttons.checkbox.checkbox.unchecked gui.newgui.buttons.checkbox.checkbox.unchecked.disabled gui.newgui.buttons.checkbox.checkbox.unchecked.hover gui.newgui.buttons.checkbox.checkbox.unchecked.white.border
+gui.newgui.buttons.checkbox.checkbox.unchecked.white.border.disabled gui.newgui.check1 gui.newgui.check2 gui.newgui.chevron.left gui.newgui.chevron.right gui.newgui.classic.button gui.newgui.classic.button.hover gui.newgui.classic.button.pressed
+gui.newgui.clouds gui.newgui.dark.button.no.stroke gui.newgui.dark.button.stroke gui.newgui.dark.button.thin gui.newgui.dialog.background.atlas gui.newgui.disabled.button gui.newgui.dot1 gui.newgui.dot2
+gui.newgui.dot3 gui.newgui.double.side.transparent gui.newgui.down.arrow gui.newgui.edit.icon gui.newgui.empty.armor.slot.boots gui.newgui.empty.armor.slot.chestplate gui.newgui.empty.armor.slot.helmet gui.newgui.empty.armor.slot.leggings
+gui.newgui.empty.horse.slot.armor gui.newgui.empty.horse.slot.saddle gui.newgui.focus.border gui.newgui.friends gui.newgui.friends.diversity gui.newgui.friends.icon gui.newgui.gamerpic gui.newgui.gray
+gui.newgui.grey gui.newgui.hangar gui.newgui.import gui.newgui.indent gui.newgui.invite.base gui.newgui.invite.hover gui.newgui.invite.pressed gui.newgui.language16
+gui.newgui.language18 gui.newgui.left.arrow gui.newgui.left.tab.front gui.newgui.legacybanner gui.newgui.loading.bar gui.newgui.local gui.newgui.lock gui.newgui.main.banners
+gui.newgui.main.banners.hover gui.newgui.middle.tab.front gui.newgui.minus gui.newgui.new.touch.scroll.box gui.newgui.normal.button.no.stroke gui.newgui.normal.button.stroke gui.newgui.normal.button.thin gui.newgui.normal.button.thin.stroke
+gui.newgui.offline gui.newgui.offline.light gui.newgui.online gui.newgui.online.light gui.newgui.play.screen.dark.button.thin.stroke1 gui.newgui.play.screen.hover.button.thin.new.bevel gui.newgui.play.screen.hover.button.thin.new.bevel2 gui.newgui.play.screen.hover.button.thin.new.bevel3
+gui.newgui.play.screen.hover.button.thin.new.bevel4 gui.newgui.play.screen.hover.button.thin.stroke gui.newgui.play.screen.indent2 gui.newgui.play.screen.left.tab.front gui.newgui.play.screen.middle.tab.front gui.newgui.play.screen.normal.button.stroke gui.newgui.play.screen.normal.button.thin.new.bevel gui.newgui.play.screen.pressed.button.thin.stroke
+gui.newgui.play.screen.right.tab.front gui.newgui.play.screen.tab.back.darker gui.newgui.play.screen.tab.front gui.newgui.plus gui.newgui.propeller2 gui.newgui.r.green.check gui.newgui.r.toggle.off gui.newgui.r.toggle.on
+gui.newgui.red.x.one gui.newgui.right.arrow gui.newgui.right.tab.front gui.newgui.scroll.box gui.newgui.scroll.gutter gui.newgui.scroll.gutter.with.bg gui.newgui.scroll.handle gui.newgui.scroll.rail
+gui.newgui.server gui.newgui.settings.glyph.atlas gui.newgui.settings.text.label.box gui.newgui.tab.back gui.newgui.tab.back.in.game gui.newgui.tab.back.in.game.left.most gui.newgui.tab.front gui.newgui.tab.front.in.game
+gui.newgui.tab.front.in.game.left.most gui.newgui.text.edit.base gui.newgui.text.edit.hover gui.newgui.top.bar gui.newgui.touch.scroll.box gui.newgui.un.lock gui.newgui.undo gui.newgui.undo.arrow
+gui.newgui.up.arrow gui.newgui.white gui.newgui.world gui.newgui.world.demo.screen gui.newgui.worlds.icon gui.newgui.wrenches1 gui.newgui.wrenches2 gui.newgui.x
+gui.newgui.x.hover gui.newgui.x.press gui.newgui.x.tab gui.newgui.x3.whtie gui.purple.border gui.spritesheet gui.spritesheet.removeme gui.spritesheet2
+gui.title gui.title.edu gui.title.original gui.title.vr gui.topbar gui.touchgui gui.touchgui2 gui.widgets
+`.trim().split(/\s+/);
+
+/* 43 TGA assets */
+const TGA_SET = new Set(`
+armor.leather_1 armor.leather_2 block.cactus.bottom block.cactus.side block.cactus.top
+block.double.plant.fern.bottom block.double.plant.fern.top block.double.plant.grass.bottom
+block.double.plant.grass.top block.double.plant.syringa.bottom block.double.plant.syringa.top
+block.fern block.fern.carried block.grass.side block.grass.side.snowed block.leaves.acacia
+block.leaves.acacia.carried block.leaves.big.oak block.leaves.big.oak.carried block.leaves.birch
+block.leaves.birch.carried block.leaves.jungle block.leaves.jungle.carried block.leaves.oak
+block.leaves.oak.carried block.leaves.spruce block.leaves.spruce.carried block.reeds
+block.tallgrass block.tallgrass.carried item.leather.boots item.leather.helmet
+item.leather.horse.armor item.leather.leggings mob.blaze mob.enderman mob.ghast.shooting
+mob.horse.armor.leather mob.sheep mob.slime.lava mob.spider mob.spider.cave mob.wolf.tame
+`.trim().split(/\s+/));
+
+/* 4 JSON assets */
+const JSON_SET = new Set(['mob.models','atlas.items.meta','atlas.terrain.meta','block.graphics.meta']);
+
+const CAT_DEFS = [
+  ['mob',   'Mobs',     MOBS],
+  ['armor', 'Armor',    ARMOR],
+  ['entity','Entities', ENTITIES],
+  ['other', 'Other',    OTHER],
+  ['block', 'Blocks',   BLOCKS],
+  ['item',  'Items',    ITEMS],
+  ['gui',   'GUI',      GUI]
+];
+
+const ALL = [];
+for (const [cat, , ids] of CAT_DEFS) {
+  for (const id of ids) {
+    ALL.push({ id, cat, fmt: JSON_SET.has(id) ? 'json' : (TGA_SET.has(id) ? 'tga' : 'png') });
+  }
+}
+const FORMAT_MAP = new Map(ALL.map(a => [a.id, a.fmt]));
+
+/* ============================================================
+   ZIP WRITER (store method, no compression)
+   ============================================================ */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) {
+    crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+  }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function makeZip(files) {
+  const enc = new TextEncoder();
+  const localChunks = [];
+  const centralChunks = [];
+  let offset = 0;
+
+  for (const f of files) {
+    const nameBytes = enc.encode(f.name);
+    const data = f.data;
+    const crc = crc32(data);
+
+    const local = new Uint8Array(30 + nameBytes.length);
+    const dv = new DataView(local.buffer);
+    dv.setUint32(0, 0x04034b50, true);
+    dv.setUint16(4, 20, true);
+    dv.setUint16(6, 0x0800, true);
+    dv.setUint16(8, 0, true);
+    dv.setUint16(10, 0, true);
+    dv.setUint16(12, 0, true);
+    dv.setUint32(14, crc, true);
+    dv.setUint32(18, data.length, true);
+    dv.setUint32(22, data.length, true);
+    dv.setUint16(26, nameBytes.length, true);
+    dv.setUint16(28, 0, true);
+    local.set(nameBytes, 30);
+
+    localChunks.push(local, data);
+
+    const cen = new Uint8Array(46 + nameBytes.length);
+    const cdv = new DataView(cen.buffer);
+    cdv.setUint32(0, 0x02014b50, true);
+    cdv.setUint16(4, 20, true);
+    cdv.setUint16(6, 20, true);
+    cdv.setUint16(8, 0x0800, true);
+    cdv.setUint16(10, 0, true);
+    cdv.setUint16(12, 0, true);
+    cdv.setUint16(14, 0, true);
+    cdv.setUint32(16, crc, true);
+    cdv.setUint32(20, data.length, true);
+    cdv.setUint32(24, data.length, true);
+    cdv.setUint16(28, nameBytes.length, true);
+    cdv.setUint32(42, offset, true);
+    cen.set(nameBytes, 46);
+    centralChunks.push(cen);
+
+    offset += local.length + data.length;
+  }
+
+  let centralSize = 0;
+  for (const c of centralChunks) centralSize += c.length;
+
+  const eocd = new Uint8Array(22);
+  const edv = new DataView(eocd.buffer);
+  edv.setUint32(0, 0x06054b50, true);
+  edv.setUint16(8, centralChunks.length, true);
+  edv.setUint16(10, centralChunks.length, true);
+  edv.setUint32(12, centralSize, true);
+  edv.setUint32(16, offset, true);
+
+  const all = localChunks.concat(centralChunks, [eocd]);
+  let total = 0;
+  for (const a of all) total += a.length;
+  const out = new Uint8Array(total);
+  let p = 0;
+  for (const a of all) { out.set(a, p); p += a.length; }
+  return out;
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const state = {
+  query: '',
+  category: 'all',
+  files: new Map(),   // id -> { bytes, name, ext, path, url, warn, err, size }
+  icon: null,         // { bytes, url }
+  showCount: 250,
+  packIdTouched: false
+};
+
+/* ============================================================
+   DOM
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const elList    = $('assetList');
+const elMore    = $('moreBtn');
+const elInfo    = $('listInfo');
+const elChips   = $('chips');
+const elSearch  = $('search');
+const elFile    = $('fileInput');
+const elIconIn  = $('iconInput');
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function val(id){ return $(id).value.trim(); }
+
+function fmtSize(n){
+  if (n < 1024) return n + ' B';
+  if (n < 1024*1024) return (n/1024).toFixed(1) + ' KB';
+  return (n/1024/1024).toFixed(2) + ' MB';
+}
+
+function slug(s){
+  return s.toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 40) || 'my_pack';
+}
+
+function toast(msg, type){
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { t.className = 'toast'; }, 2600);
+}
+
+function expectedExt(fmt){
+  return fmt === 'json' ? 'json' : fmt === 'tga' ? 'tga' : 'png';
+}
+
+/* ============================================================
+   RENDERING — chips
+   ============================================================ */
+const CHIP_DEFS = [
+  ['all',      'All',       () => ALL.length],
+  ['mob',      'Mobs',      () => MOBS.length],
+  ['armor',    'Armor',     () => ARMOR.length],
+  ['entity',   'Entities',  () => ENTITIES.length],
+  ['other',    'Other',     () => OTHER.length],
+  ['block',    'Blocks',    () => BLOCKS.length],
+  ['item',     'Items',     () => ITEMS.length],
+  ['gui',      'GUI',       () => GUI.length],
+  ['tga',      'TGA only',  () => TGA_SET.size],
+  ['json',     'JSON only', () => JSON_SET.size],
+  ['assigned', 'Selected',  () => state.files.size]
+];
+
+function renderChips(){
+  elChips.innerHTML = CHIP_DEFS.map(([key, label, counter]) => {
+    const n = counter();
+    return `<button class="chip${state.category === key ? ' active' : ''}" data-cat="${key}">${label} <span style="opacity:.65">${n}</span></button>`;
+  }).join('');
+}
+
+function updateChipCounts(){
+  const spans = elChips.querySelectorAll('.chip span');
+  CHIP_DEFS.forEach(([, , counter], i) => {
+    if (spans[i]) spans[i].textContent = counter();
+  });
+}
+
+/* ============================================================
+   RENDERING — asset rows
+   ============================================================ */
+function rowHTML(a){
+  const f = state.files.get(a.id);
+  const badge = `<span class="badge ${a.fmt}">${a.fmt.toUpperCase()}</span>`;
+
+  if (!f) {
+    return `<div class="asset" data-id="${a.id}">
+      <div class="id">${a.id}</div>
+      ${badge}
+      <button class="pickbtn">Select</button>
+    </div>`;
+  }
+
+  let thumb;
+  if (f.url && a.fmt === 'png') {
+    thumb = `<img class="thumb" src="${f.url}" alt="">`;
+  } else if (a.fmt === 'json') {
+    thumb = `<div class="thumb">JSON</div>`;
+  } else {
+    thumb = `<div class="thumb">${f.ext.toUpperCase()}</div>`;
+  }
+
+  let extra = '';
+  if (f.err)       extra = `<div class="errline">✗ ${f.err}</div>`;
+  else if (f.warn) extra = `<div class="warnline">⚠ ${f.warn}</div>`;
+
+  return `<div class="asset assigned" data-id="${a.id}">
+    ${thumb}
+    <div class="info">
+      <div class="id">${a.id}</div>
+      <div class="fname">${f.name} · ${fmtSize(f.size)}</div>
+      ${extra}
+    </div>
+    ${badge}
+    <button class="xbtn" title="Remove">✕</button>
+  </div>`;
+}
+
+function filterAssets(){
+  const q = state.query.trim().toLowerCase();
+  const cat = state.category;
+  return ALL.filter(a => {
+    if (cat === 'assigned') { if (!state.files.has(a.id)) return false; }
+    else if (cat === 'tga') { if (a.fmt !== 'tga') return false; }
+    else if (cat === 'json'){ if (a.fmt !== 'json') return false; }
+    else if (cat !== 'all' && a.cat !== cat) return false;
+    if (q && !a.id.toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function renderList(){
+  const filtered = filterAssets();
+  const shown = filtered.slice(0, state.showCount);
+
+  elInfo.textContent = filtered.length
+    ? `Showing ${shown.length} of ${filtered.length}`
+      + (filtered.length !== ALL.length ? ` · ${ALL.length} total` : '')
+    : '';
+
+  elList.innerHTML = shown.length
+    ? shown.map(rowHTML).join('')
+    : '<div class="empty">No assets match your filters.</div>';
+
+  elMore.style.display = filtered.length > shown.length ? 'block' : 'none';
+  elMore.textContent = `Show more (${filtered.length - shown.length} remaining)`;
+  updateChipCounts();
+}
+
+/* ============================================================
+   FILE ASSIGNMENT
+   ============================================================ */
+let pendingId = null;
+
+function openPicker(id){
+  const fmt = FORMAT_MAP.get(id) || 'png';
+  pendingId = id;
+  elFile.value = '';
+  elFile.accept = fmt === 'json' ? '.json,application/json,text/plain'
+               : fmt === 'tga'  ? '.tga,image/*'
+               :                  '.png,image/png';
+  elFile.click();
+}
+
+elFile.addEventListener('change', async () => {
+  const file = elFile.files[0];
+  if (!file || !pendingId) return;
+  await assignFile(pendingId, file);
+  pendingId = null;
+});
+
+async function assignFile(id, file){
+  const fmt = FORMAT_MAP.get(id) || 'png';
+  let bytes;
+  try {
+    bytes = new Uint8Array(await file.arrayBuffer());
+  } catch(e){
+    toast('Could not read that file', 'err');
+    return;
+  }
+
+  const rawExt = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
+  const ext = /^[a-z0-9]{1,5}$/.test(rawExt) ? rawExt : expectedExt(fmt);
+
+  let warn = null, err = null;
+
+  if (fmt === 'png' && ext !== 'png') {
+    warn = `This asset expects PNG, but you chose .${ext}.`;
+  } else if (fmt === 'tga' && ext !== 'tga') {
+    warn = `This asset expects TGA, but you chose .${ext}.`;
+  } else if (fmt === 'json' && ext !== 'json') {
+    warn = `This asset expects JSON, but you chose .${ext}.`;
+  }
+
+  if (fmt === 'json') {
+    try {
+      const text = new TextDecoder('utf-8').decode(bytes);
+      const parsed = JSON.parse(text);
+      if (id === 'mob.models') {
+        let keys = [];
+        if (parsed && typeof parsed === 'object') {
+          keys = Object.keys(parsed).filter(k => k.indexOf('geometry.') === 0);
+          if (!keys.length && parsed.geometry && typeof parsed.geometry === 'object') {
+            keys = Object.keys(parsed.geometry);
+          }
+        }
+        if (keys.length < 30) {
+          warn = `Only ${keys.length} geometry definition${keys.length === 1 ? '' : 's'} found. The full mobs.json has 38 — other mobs may lose their models.`;
+        }
+      }
+    } catch(e) {
+      err = 'Invalid JSON: ' + e.message;
+    }
+  }
+
+  const old = state.files.get(id);
+  if (old && old.url) URL.revokeObjectURL(old.url);
+
+  const url = (fmt === 'png') ? URL.createObjectURL(file) : null;
+
+  state.files.set(id, {
+    bytes,
+    name: file.name,
+    ext,
+    path: `textures/${id}.${ext}`,
+    url,
+    warn,
+    err,
+    size: bytes.length
+  });
+
+  updateRow(id);
+  updateStats();
+  refreshManifestPreview();
+}
+
+function updateRow(id){
+  const row = elList.querySelector(`.asset[data-id="${CSS.escape(id)}"]`);
+  if (!row) return;
+  const a = ALL.find(x => x.id === id);
+  if (!a) return;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = rowHTML(a);
+  row.replaceWith(tmp.firstElementChild);
+}
+
+function removeFile(id){
+  const f = state.files.get(id);
+  if (f && f.url) URL.revokeObjectURL(f.url);
+  state.files.delete(id);
+  updateRow(id);
+  updateStats();
+  refreshManifestPreview();
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+elList.addEventListener('click', e => {
+  const row = e.target.closest('.asset');
+  if (!row) return;
+  const id = row.dataset.id;
+  if (e.target.closest('.xbtn')) { removeFile(id); return; }
+  if (e.target.closest('.pickbtn')) { openPicker(id); return; }
+});
+
+elChips.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  state.category = chip.dataset.cat;
+  state.showCount = 250;
+  renderChips();
+  renderList();
+});
+
+let searchTimer;
+elSearch.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    state.query = elSearch.value;
+    state.showCount = 250;
+    renderList();
+  }, 130);
+});
+
+elMore.addEventListener('click', () => {
+  state.showCount += 250;
+  renderList();
+});
+
+/* ---- pack icon ---- */
+$('iconPick').addEventListener('click', () => { elIconIn.value = ''; elIconIn.click(); });
+
+elIconIn.addEventListener('change', async () => {
+  const f = elIconIn.files[0];
+  if (!f) return;
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  if (state.icon && state.icon.url) URL.revokeObjectURL(state.icon.url);
+  const url = URL.createObjectURL(f);
+  state.icon = { bytes, url, name: f.name, size: bytes.length };
+  const prev = $('iconPrev');
+  prev.className = 'iconprev';
+  prev.innerHTML = '';
+  const img = document.createElement('img');
+  img.src = url;
+  img.className = 'iconprev';
+  img.style.width = '64px';
+  img.style.height = '64px';
+  img.style.objectFit = 'cover';
+  prev.replaceWith(img);
+  img.id = 'iconPrev';
+  $('iconClear').style.display = '';
+  updateStats();
+});
+
+$('iconClear').addEventListener('click', () => {
+  if (state.icon && state.icon.url) URL.revokeObjectURL(state.icon.url);
+  state.icon = null;
+  const old = $('iconPrev');
+  const div = document.createElement('div');
+  div.id = 'iconPrev';
+  div.className = 'iconprev placeholder';
+  div.textContent = 'NONE';
+  old.replaceWith(div);
+  $('iconClear').style.display = 'none';
+  updateStats();
+});
+
+/* ---- name → pack_id ---- */
+$('packName').addEventListener('input', () => {
+  if (state.packIdTouched) return;
+  const s = slug($('packName').value);
+  const idField = $('packId');
+  idField.value = (s === 'vanilla' || !s) ? 'my_pack' : s;
+  refreshManifestPreview();
+});
+
+$('packId').addEventListener('input', () => {
+  state.packIdTouched = true;
+  refreshManifestPreview();
+});
+
+['packDesc','packAuthor'].forEach(id => {
+  $(id).addEventListener('input', refreshManifestPreview);
+});
+
+/* ============================================================
+   STATS + MANIFEST
+   ============================================================ */
+function updateStats(){
+  const n = state.files.size;
+  $('statCount').textContent = n + (n === 1 ? ' texture' : ' textures');
+
+  const problems = [...state.files.values()].filter(f => f.err).length;
+  const warns    = [...state.files.values()].filter(f => f.warn && !f.err).length;
+
+  let hint;
+  if (n === 0) hint = 'Nothing selected yet';
+  else if (problems) hint = `${problems} file${problems === 1 ? '' : 's'} with errors`;
+  else if (warns) hint = `${warns} warning${warns === 1 ? '' : 's'}`;
+  else hint = `${n} of ${ALL.length} assets overridden`;
+
+  $('statHint').textContent = hint;
+  $('statHint').style.color = problems ? '#e74c3c' : warns ? '#f0a500' : '';
+  updateChipCounts();
+}
+
+function buildManifest(){
+  const textures = {};
+  [...state.files.keys()].sort().forEach(id => {
+    textures[id] = state.files.get(id).path;
+  });
+  return {
+    pack_id: val('packId') || 'my_pack',
+    name: val('packName') || 'Unnamed Pack',
+    description: val('packDesc') || 'No description.',
+    author: val('packAuthor') || 'Unknown',
+    textures
+  };
+}
+
+function refreshManifestPreview(){
+  $('manifestPrev').textContent = JSON.stringify(buildManifest(), null, 2);
+}
+
+function validatePack(){
+  const errors = [], warnings = [];
+  const id = val('packId');
+
+  if (!id) errors.push('Pack ID is required.');
+  else {
+    if (id === 'vanilla') errors.push('Pack ID cannot be "vanilla" — it is reserved.');
+    if (!/^[A-Za-z0-9_]+$/.test(id)) warnings.push('Pack ID contains characters other than letters, numbers, and underscores.');
+  }
+  if (!val('packName'))   errors.push('Pack name is required.');
+  if (!val('packDesc'))   errors.push('Description is required.');
+  if (!val('packAuthor')) errors.push('Author is required.');
+
+  if (state.files.size === 0 && !state.icon) {
+    warnings.push('Pack is empty — no textures or icon selected.');
+  }
+
+  const badFiles = [...state.files.entries()].filter(([, f]) => f.err);
+  if (badFiles.length) {
+    errors.push(`${badFiles.length} file${badFiles.length === 1 ? '' : 's'} have invalid content (see list).`);
+  }
+
+  return { errors, warnings };
+}
+
+/* ============================================================
+   EXPORT
+   ============================================================ */
+async function exportPack(){
+  const { errors, warnings } = validatePack();
+
+  if (errors.length) {
+    toast(errors[0], 'err');
+    return;
+  }
+
+  const manifest = buildManifest();
+  const root = manifest.pack_id;
+  const enc = new TextEncoder();
+
+  const files = [];
+  files.push({
+    name: `${root}/manifest.json`,
+    data: enc.encode(JSON.stringify(manifest, null, 2))
+  });
+
+  if (state.icon) {
+    files.push({ name: `${root}/pack_icon.png`, data: state.icon.bytes });
+  }
+
+  for (const [id, f] of state.files) {
+    files.push({ name: `${root}/${f.path}`, data: f.bytes });
+  }
+
+  const zipBytes = makeZip(files);
+  downloadBlob(zipBytes, `${root}.zip`);
+
+  if (warnings.length) toast(warnings[0], 'ok');
+  else toast('Pack exported', 'ok');
+}
+
+function downloadBlob(bytes, filename){
+  const blob = new Blob([bytes], { type: 'application/zip' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
+}
+
+$('exportBtn').addEventListener('click', exportPack);
+$('exportBtn2').addEventListener('click', exportPack);
+
+$('clearBtn').addEventListener('click', () => {
+  if (state.files.size === 0) { toast('Nothing to clear'); return; }
+  if (!confirm(`Remove all ${state.files.size} selected textures?`)) return;
+  state.files.forEach(f => { if (f.url) URL.revokeObjectURL(f.url); });
+  state.files.clear();
+  renderList();
+  updateStats();
+  refreshManifestPreview();
+  toast('All textures cleared');
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init(){
+  renderChips();
+  renderList();
+  updateStats();
+  refreshManifestPreview();
+
+  // sanity check on embedded data
+  const expected = 1049;
+  if (ALL.length !== expected) {
+    console.warn(`Asset list mismatch: got ${ALL.length}, expected ${expected}`);
+  }
+}
+
+init();
+
+})();
+</script>
+</body>
+</html>
