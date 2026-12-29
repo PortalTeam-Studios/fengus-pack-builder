@@ -2267,32 +2267,50 @@ water_still.png=atlas.water.still`;
       }
     }
     const ids = Array.from(best.keys()).sort();
-    for (const id of ids) {
+    const outcomes = new Array(ids.length);
+    async function convertOne(index) {
+      const id = ids[index];
       const src = best.get(id);
       const data = src.entry.data;
       const fmt = detectImageFormat(data);
       if (!fmt) {
-        result.skipped.push({ id, path: src.rel, reason: 'not a PNG or TGA image' });
-        continue;
+        return { skip: { id, path: src.rel, reason: 'not a PNG or TGA image' } };
       }
       try {
         const converted = await transformTexture(id, data, fmt);
         if (converted.skip) {
-          result.skipped.push({ id, path: src.rel, reason: converted.skip });
-          continue;
+          return { skip: { id, path: src.rel, reason: converted.skip } };
         }
-        result.textures.push({
-          id,
-          bytes: converted.bytes,
-          ext: converted.ext,
-          name: baseFile(src.entry.name),
-          sourcePath: src.rel,
-          srcExt: fmt,
-          converted: fmt !== converted.ext ? fmt + '\u2192' + converted.ext : null
-        });
+        return {
+          texture: {
+            id,
+            bytes: converted.bytes,
+            ext: converted.ext,
+            name: baseFile(src.entry.name),
+            sourcePath: src.rel,
+            srcExt: fmt,
+            converted: fmt !== converted.ext ? fmt + '\u2192' + converted.ext : null
+          }
+        };
       } catch (e) {
-        result.skipped.push({ id, path: src.rel, reason: e && e.message ? e.message : 'image conversion failed' });
+        return { skip: { id, path: src.rel, reason: e && e.message ? e.message : 'image conversion failed' } };
       }
+    }
+    const hw = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 4;
+    const workers = Math.max(1, Math.min(4, hw, ids.length));
+    let nextIndex = 0;
+    async function worker() {
+      while (true) {
+        const index = nextIndex++;
+        if (index >= ids.length) return;
+        outcomes[index] = await convertOne(index);
+      }
+    }
+    await Promise.all(Array.from({ length: workers }, () => worker()));
+    for (const outcome of outcomes) {
+      if (!outcome) continue;
+      if (outcome.skip) result.skipped.push(outcome.skip);
+      else if (outcome.texture) result.textures.push(outcome.texture);
     }
     if (!result.textures.length) {
       throw new Error('No supported textures found in this pack.');
